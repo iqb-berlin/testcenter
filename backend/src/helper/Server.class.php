@@ -4,6 +4,8 @@ declare(strict_types=1);
 // TODO unit test
 
 class Server {
+  public const string INTERNAL_URL = 'http://backend:8080';
+
   static function getUrl(array $senv = null): string {
     $senv ??= $_SERVER;
 
