@@ -521,7 +521,7 @@ class TestController extends Controller {
 
     $testee = [
       'testId' => $testId,
-      'disconnectNotificationUri' => Server::getUrl() . "/test/$testId/connection-lost"
+      'disconnectNotificationUri' => Server::INTERNAL_URL . "/test/$testId/connection-lost"
     ];
     if (TestEnvironment::$testMode) {
       $testee['disconnectNotificationUri'] .= '?testMode=' . TestEnvironment::$testMode;
@@ -541,7 +541,9 @@ class TestController extends Controller {
   }
 
   private static function updateTestState(int $testId, array $testSession, string $field, string $value): void {
-    $newState = self::testDAO()->updateTestState($testId, [['key' => $field, 'content' => $value, 'timeStamp' => 0]]);
+    $newState = self::testDAO()->updateTestState($testId, [
+      ['key' => $field, 'content' => $value, 'timeStamp' => TimeStamp::now() * 1000]
+    ]);
     self::testDAO()->addTestLogs([new TestLog($testId, '"' . $field . '"', 0, $value)]);
 
     $sessionChangeMessage = SessionChangeMessage::testState(
