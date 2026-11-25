@@ -147,9 +147,7 @@ export class TestLoaderService extends BookletParserService<Unit, Testlet, Bookl
       JSON.parse(lastState.SHARED_PARAMETERS) as SharedParameter[] :
       [];
 
-    this.tcs.timers = lastState.TESTLETS_TIMELEFT ?
-      JSON.parse(lastState.TESTLETS_TIMELEFT) :
-      {};
+    this.tcs.loadTimeLeft(lastState.TESTLETS_TIMELEFT);
     const clearedTestlets = lastState.TESTLETS_CLEARED_CODE ?
       JSON.parse(lastState.TESTLETS_CLEARED_CODE) :
       [];
@@ -163,7 +161,7 @@ export class TestLoaderService extends BookletParserService<Unit, Testlet, Bookl
           !!this.tcs.testlets[testletId].restrictions.codeToEnter?.code && !clearedTestlets.includes(testletId);
         this.tcs.testlets[testletId].locks.time =
           !!this.tcs.testlets[testletId].restrictions.timeMax?.minutes &&
-          ((typeof this.tcs.timers[testletId] !== 'undefined') && (this.tcs.timers[testletId] <= 0));
+          ((typeof this.tcs.timeLeftSeconds[testletId] !== 'undefined') && (this.tcs.timeLeftSeconds[testletId] <= 0));
         this.tcs.testlets[testletId].locks.afterLeave =
           !!this.tcs.testlets[testletId].restrictions.lockAfterLeaving && afterLeaveLocked.includes(testletId);
       });

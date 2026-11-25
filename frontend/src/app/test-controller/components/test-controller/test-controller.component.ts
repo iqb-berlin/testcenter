@@ -320,8 +320,8 @@ export class TestControllerComponent implements OnInit, OnDestroy {
           });
         }
         this.timerValue = timer;
-        this.tcs.timers[timer.id] = timer.timeLeftSeconds / 60;
-        this.tcs.addToTestStateBuffer('TESTLETS_TIMELEFT', JSON.stringify(this.tcs.timers));
+        this.tcs.timeLeftSeconds[timer.id] = timer.timeLeftSeconds;
+        this.tcs.saveTimeLeft();
         return true;
       case MaxTimerEvent.ENDED:
         if (this.tcs.shouldShowConfirmationUI()) {
@@ -330,9 +330,9 @@ export class TestControllerComponent implements OnInit, OnDestroy {
             panelClass: ['snackbar-time-ended']
           });
         }
-        this.tcs.timers[timer.id] = 0;
+        this.tcs.timeLeftSeconds[timer.id] = 0;
         // attention: TODO store timer as well in localStorage to prevent F5-cheating
-        this.tcs.addToTestStateBuffer('TESTLETS_TIMELEFT', JSON.stringify(this.tcs.timers));
+        this.tcs.saveTimeLeft();
         this.timerValue = null;
         if (this.tcs.testMode.forceTimeRestrictions) {
           if (this.tcs.currentUnit) {
@@ -351,9 +351,9 @@ export class TestControllerComponent implements OnInit, OnDestroy {
             panelClass: ['snackbar-time-canceled']
           });
         }
-        this.tcs.timers[timer.id] = 0;
+        this.tcs.timeLeftSeconds[timer.id] = 0;
         // attention: TODO store timer as well in localStorage to prevent F5-cheating
-        this.tcs.addToTestStateBuffer('TESTLETS_TIMELEFT', JSON.stringify(this.tcs.timers));
+        this.tcs.saveTimeLeft();
         this.timerValue = null;
         if (this.tcs.testMode.forceTimeRestrictions && this.tcs.currentUnit) {
           this.tcs.updateSingleLock(this.tcs.currentUnit.parent, 'time', true);
@@ -364,10 +364,10 @@ export class TestControllerComponent implements OnInit, OnDestroy {
         return true;
       case MaxTimerEvent.STEP:
         this.timerValue = timer;
-        this.tcs.timers[timer.id] = timer.timeLeftSeconds / 60;
+        this.tcs.timeLeftSeconds[timer.id] = timer.timeLeftSeconds;
         if ((timer.timeLeftSeconds % 15) === 0) {
           // attention: TODO store timer as well in localStorage to prevent F5-cheating
-          this.tcs.addToTestStateBuffer('TESTLETS_TIMELEFT', JSON.stringify(this.tcs.timers));
+          this.tcs.saveTimeLeft();
         }
         if (this.tcs.timerWarningPoints.includes(minute) && this.tcs.shouldShowConfirmationUI()) {
           const text = this.cts.getCustomText('booklet_msgSoonTimeOver').replace('%s', minute.toString(10));

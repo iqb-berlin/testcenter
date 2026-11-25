@@ -102,7 +102,7 @@ export class TestControllerService {
   }
 
   timers$ = new Subject<TimerData>();
-  timers: KeyValuePairNumber = {}; // TODO remove the redundancy with timers$
+  timeLeftSeconds: KeyValuePairNumber = {}; // TODO remove the redundancy with timers$
   currentTimerId = '';
   private timerIntervalSubscription: Subscription | null = null;
   timerWarningPoints: number[] = [];
@@ -328,7 +328,7 @@ export class TestControllerService {
     this.timerWarningPoints = [];
     this.workspaceId = 0;
 
-    this.timers = {};
+    this.timeLeftSeconds = {};
     this.testState = {};
 
     if (this.timerIntervalSubscription !== null) {
@@ -480,13 +480,26 @@ export class TestControllerService {
     return combineLatest(resourcesToLoad);
   }
 
-  restoreTime(testlet: Testlet, timeGivenByGm: number): void {
+  // The test state stores the time left in minutes, which may be fractional. The timers count in whole seconds.
+  loadTimeLeft(savedMinutes: string | undefined): void {
+    const minutes: KeyValuePairNumber = savedMinutes ? JSON.parse(savedMinutes) : {};
+    this.timeLeftSeconds = Object.fromEntries(
+      Object.entries(minutes).map(([testletId, value]) => [testletId, Math.round(value * 60)])
+    );
+  }
+
+  saveTimeLeft(): void {
+    const minutes = Object.fromEntries(
+      Object.entries(this.timeLeftSeconds).map(([testletId, seconds]) => [testletId, seconds / 60])
+    );
+    this.addToTestStateBuffer('TESTLETS_TIMELEFT', JSON.stringify(minutes));
+  }
+
+  restoreTime(testlet: Testlet, minutesGivenByGm: number): void {
     if (!testlet.restrictions?.timeMax) return;
-    if (typeof this.timers[testlet.id] === 'undefined') return;
-    if (this.timers[testlet.id] > 0) return;
-    if (this.timers[testlet.id] <= 0) {
-      this.timers[testlet.id] = timeGivenByGm;
-    }
+    if (typeof this.timeLeftSeconds[testlet.id] === 'undefined') return;
+    if (this.timeLeftSeconds[testlet.id] > 0) return;
+    this.timeLeftSeconds[testlet.id] = Math.round(minutesGivenByGm * 60);
     this.updateSingleLock(testlet, 'time', false);
   }
 
@@ -494,25 +507,25 @@ export class TestControllerService {
     if (!testlet.restrictions?.timeMax) {
       return;
     }
-    const timeLeftMinutes = (this.timers[testlet.id] && (this.timers[testlet.id] > 0)) ?
-      Math.min(this.timers[testlet.id], testlet.restrictions.timeMax.minutes) :
-      testlet.restrictions.timeMax.minutes;
+    const limitSeconds = Math.round(testlet.restrictions.timeMax.minutes * 60);
+    const savedSeconds = this.timeLeftSeconds[testlet.id];
+    const timeLeftSeconds = savedSeconds > 0 ? Math.min(savedSeconds, limitSeconds) : limitSeconds;
     if (this.timerIntervalSubscription !== null) {
       this.timerIntervalSubscription.unsubscribe();
     }
-    this.timers$.next(new TimerData(timeLeftMinutes, testlet.id, MaxTimerEvent.STARTED));
+    this.timers$.next(new TimerData(timeLeftSeconds, testlet.id, MaxTimerEvent.STARTED));
     this.currentTimerId = testlet.id;
 
     const timeTicker$ = createTicker();
     this.timerIntervalSubscription = timeTicker$
       .pipe(
         takeUntil(
-          timer(timeLeftMinutes * 60 * 1000)
+          timer(timeLeftSeconds * 1000)
         ),
-        map(val => (timeLeftMinutes * 60) - val - 1)
+        map(val => timeLeftSeconds - val - 1)
       ).subscribe({
         next: val => {
-          this.timers$.next(new TimerData(val / 60, testlet.id, MaxTimerEvent.STEP));
+          this.timers$.next(new TimerData(val, testlet.id, MaxTimerEvent.STEP));
         },
         error: e => {
           throw e;

@@ -10,13 +10,14 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { TestControllerService } from './test-controller.service';
 import { BackendService } from './backend.service';
 import {
-  KeyValuePairString, NavigationLeaveRestrictionValue, StateReportEntry, Testlet, Unit,
+  KeyValuePairString, MaxTimerEvent, NavigationLeaveRestrictionValue, StateReportEntry, Testlet, Unit,
   UnitDataParts, UnitNavigationTarget, UnitStateKey, UnitStateUpdate, TestStateUpdate
 } from '../interfaces/test-controller.interfaces';
 import { MainDataService, TestMode } from '../../shared/shared.module';
 import { MessageService } from '../../shared/services/message.service';
 import { MockMainDataService } from '../test/mock-mds.service';
 import { getTestData, getTestBookletConfig } from '../test/test-data';
+import { TimerData } from '../classes/test-controller.classes';
 
 const TestBookletConfig = getTestBookletConfig();
 const TestData = getTestData();
@@ -172,6 +173,64 @@ describe('TestControllerService', () => {
 
     it('saves nothing if the value is unchanged', fakeAsync(() => {
       expect(addAndSave('old')).toEqual([]);
+    }));
+  });
+
+  describe('time limits', () => {
+    const testlet: Testlet = {
+      ...TestData.Testlets.t1,
+      restrictions: { timeMax: { minutes: 2.666, leave: 'confirm' } }
+    };
+    const originalWorker = window.Worker;
+
+    // Without a Worker the ticker falls back to interval(), which fakeAsync can control.
+    beforeEach(() => {
+      (window as { Worker?: typeof Worker }).Worker = undefined;
+    });
+
+    afterEach(() => {
+      window.Worker = originalWorker;
+    });
+
+    // Must run inside fakeAsync.
+    function startTimerAndCount(seconds: number): TimerData[] {
+      const events: TimerData[] = [];
+      const subscription = service.timers$.subscribe(event => events.push(event));
+      service.startTimer(testlet);
+      tick(seconds * 1000);
+      subscription.unsubscribe();
+      service.interruptTimer();
+      return events;
+    }
+
+    it('counts a fractional limit down in whole seconds', fakeAsync(() => {
+      const events = startTimerAndCount(20);
+      expect(events[0]).toEqual(jasmine.objectContaining({ type: MaxTimerEvent.STARTED, timeLeftSeconds: 160 }));
+      expect(events.slice(1).map(event => event.timeLeftSeconds))
+        .toEqual(Array.from({ length: 20 }, (_, i) => 159 - i));
+    }));
+
+    it('resumes from the time left saved in the test state', fakeAsync(() => {
+      service.loadTimeLeft(JSON.stringify({ [testlet.id]: 1.5 }));
+      const events = startTimerAndCount(1);
+      expect(events[0]).toEqual(jasmine.objectContaining({ type: MaxTimerEvent.STARTED, timeLeftSeconds: 90 }));
+      expect(events[1]).toEqual(jasmine.objectContaining({ type: MaxTimerEvent.STEP, timeLeftSeconds: 89 }));
+    }));
+
+    it('saves the time left in minutes', fakeAsync(() => {
+      service.testId = 'test';
+      service.testMode = new TestMode('run-hot-return');
+      service.setupTestStateBuffer();
+      service.timeLeftSeconds = { [testlet.id]: 158 };
+      service.saveTimeLeft();
+      service.closeAllBuffers('test');
+      tick();
+      discardPeriodicTasks();
+      const saved = backend.uploadedTestStates.flatMap(update => update.state)
+        .find(entry => entry.key === 'TESTLETS_TIMELEFT');
+      expect(JSON.parse(saved!.content)).toEqual({ [testlet.id]: 158 / 60 });
+      service.loadTimeLeft(saved!.content);
+      expect(service.timeLeftSeconds).toEqual({ [testlet.id]: 158 });
     }));
   });
 

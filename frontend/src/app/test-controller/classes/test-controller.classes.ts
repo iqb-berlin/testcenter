@@ -30,24 +30,22 @@ export class EnvironmentData {
 }
 
 export class TimerData {
-  timeLeftSeconds: number; // seconds
+  timeLeftSeconds: number; // whole seconds
   id: string;
   type: MaxTimerEvent;
 
   get timeLeftString(): string {
-    const afterDecimal = Math.round(this.timeLeftSeconds % 60);
-    const a = (Math.round(this.timeLeftSeconds - afterDecimal) / 60).toString();
-    const b = afterDecimal < 10 ? '0' : '';
-    const c = afterDecimal.toString();
-    return `${a}:${b}${c}`;
+    const minutes = Math.floor(this.timeLeftSeconds / 60);
+    const seconds = this.timeLeftSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 
   get timeLeftMinString(): string {
     return `${Math.round(this.timeLeftSeconds / 60).toString()} min`;
   }
 
-  constructor(timeMinutes: number, timerId: string, type: MaxTimerEvent) {
-    this.timeLeftSeconds = timeMinutes * 60;
+  constructor(timeLeftSeconds: number, timerId: string, type: MaxTimerEvent) {
+    this.timeLeftSeconds = timeLeftSeconds;
     this.id = timerId;
     this.type = type;
   }

@@ -17,8 +17,8 @@
   <div>
     <b>TIMER:</b>
     <ul>
-      <li *ngFor="let timer of tcs.timers | keyvalue">
-        <b>{{timer.key}}</b>: {{timer.value | number:'1.0-2'}}
+      <li *ngFor="let timer of tcs.timeLeftSeconds | keyvalue">
+        <b>{{timer.key}}</b>: {{timer.value}} s
       </li>
     </ul>
   </div>
