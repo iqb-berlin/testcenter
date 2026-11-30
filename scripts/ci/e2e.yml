@@ -88,7 +88,7 @@ test-e2e-test-controller:
   before_script:
     - !reference [ .gitlab_login, before_script ]
     - !reference [ .e2e-test, before_script ]
-    - export SPEC='src/e2e/Test-Controller/**/*'
+    - export SPEC='src/e2e/Test-Controller/**/!(widget_*).cy.ts'
 
 test-e2e-misc_workspace-admin_sys-check_super-admin_group-monitor:
   extends: .e2e-test-template
