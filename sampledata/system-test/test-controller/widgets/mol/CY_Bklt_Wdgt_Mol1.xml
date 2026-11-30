@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Booklet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="https://w3id.org/iqb/spec/testcenter-booklet-xml/18.1">
+	<Metadata>
+		<Id>Cy-Bklt_Wdgt_Mol-1</Id>
+		<Label>Widget-Mol-1</Label>
+		<Description>molecule widget</Description>
+	</Metadata>
+
+	<BookletConfig>
+	</BookletConfig>
+
+ <Units>
+    <Unit id="MolWdgt-1" label="Aufgabe 1"/>
+  </Units>
+
+</Booklet>

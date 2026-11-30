@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Unit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://w3id.org/iqb/spec/unit-xml/17.7">
+  <Metadata lastChange="2026-11-26T07:42:33.641Z">
+    <Id>MolWdgt-1</Id>
+    <Label/>
+    <Reference/>
+  </Metadata>
+  <DefinitionRef player="iqb-player-aspect@3.1" editor="iqb-editor-aspect@3.1" type="aspect-unit-definition@4.13.0" lastChange="2026-11-26T08:08:08.157Z">CY_MolWdgt-1.voud</DefinitionRef>
+  <BaseVariables>
+    <Variable id="text-field_1795679039376_1" alias="text-field_1" type="string" format="" nullable="false" multiple="false" page=""/>
+    <Variable id="widget-molecule-editor_1795679060198_1" alias="widget-molecule-editor_1" type="json" format="chem-molecule" nullable="false" multiple="false" page=""/>
+  </BaseVariables>
+</Unit>

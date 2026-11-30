@@ -15,4 +15,10 @@
     </Login>
   </Group>
 
+  <Group id="mol-wdgt" label="Mol-Widget">
+    <Login mode="run-hot-return" name="MolWdgt-1" pw="123">
+      <Booklet>Cy-Bklt_Wdgt_Mol-1</Booklet>
+    </Login>
+  </Group>
+
 </Testtakers>
