@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Unit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://w3id.org/iqb/spec/unit-xml/17.7">
+  <Metadata lastChange="2026-11-26T07:42:33.641Z">
+    <Id>PerWdgt-1</Id>
+    <Label/>
+    <Reference/>
+  </Metadata>
+  <DefinitionRef player="iqb-player-aspect@3.1" editor="iqb-editor-aspect@3.1" type="aspect-unit-definition@4.13.0" lastChange="2026-11-30T10:18:30.248Z">CY_PerWdgt-1.voud</DefinitionRef>
+  <BaseVariables>
+    <Variable id="text-field_1795679039376_1" alias="text-field_1" type="string" format="" nullable="false" multiple="false" page=""/>
+    <Variable id="widget-periodic-table_1796033884859_1" alias="widget-periodic-table_1" type="string" format="chem-element-symbols" nullable="false" multiple="false" page=""/>
+  </BaseVariables>
+</Unit>

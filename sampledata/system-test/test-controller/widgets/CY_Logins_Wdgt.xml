@@ -21,4 +21,10 @@
     </Login>
   </Group>
 
+  <Group id="per-wdgt" label="Per-Widget">
+    <Login mode="run-hot-return" name="PerWdgt-1" pw="123">
+      <Booklet>Cy-Bklt_Wdgt_Per-1</Booklet>
+    </Login>
+  </Group>
+
 </Testtakers>

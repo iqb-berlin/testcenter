@@ -108,6 +108,7 @@ class WorkspaceInitializer {
       "sampledata/system-test/test-controller/widgets/calc/CY_Bklt_Wdgt_Calc1.xml" => "Booklet/CY_Bklt_Wdgt_Calc1.xml",
       "sampledata/system-test/test-controller/widgets/calc/CY_Bklt_Wdgt_Calc2.xml" => "Booklet/CY_Bklt_Wdgt_Calc2.xml",
       "sampledata/system-test/test-controller/widgets/mol/CY_Bklt_Wdgt_Mol1.xml" => "Booklet/CY_Bklt_Wdgt_Mol1.xml",
+      "sampledata/system-test/test-controller/widgets/per/CY_Bklt_Wdgt_Per1.xml" => "Booklet/CY_Bklt_Wdgt_Per1.xml",
       "sampledata/system-test/groupmon/CY_Bklt_GM-1.xml" => "Booklet/CY_Bklt_GM-1.xml",
       "sampledata/system-test/load-player/stars/CY_Bklt_Stars.xml" => "Booklet/CY_Bklt_Stars.xml",
       "sampledata/system-test/load-player/speed/CY_Bklt_Speed.xml" => "Booklet/CY_Bklt_Speed.xml",
@@ -130,16 +131,19 @@ class WorkspaceInitializer {
       "sampledata/system-test/load-player/speed/CY-SpeedUnit-001.xml" => "Unit/CY-SpeedUnit-001.XML",
       "sampledata/system-test/load-player/speed/CY-SpeedUnit-002.xml" => "Unit/CY-SpeedUnit-002.XML",
       "sampledata/system-test/test-controller/widgets/mol/CY_MolWdgt-1.xml" => "Unit/CY_MolWdgt-1.xml",
+      "sampledata/system-test/test-controller/widgets/per/CY_PerWdgt-1.xml" => "Unit/CY_PerWdgt-1.xml",
       "sampledata/system-test/load-player/stars/CY-StarsUnit-001.vomd" => "Resource/CY-StarsUnit-001.vomd",
       "sampledata/system-test/load-player/stars/CY-StarsUnit-001.voud" => "Resource/CY-StarsUnit-001.voud",
       "sampledata/system-test/load-player/speed/CY-SpeedUnit-001.voud" => "Resource/CY-SpeedUnit-001.voud",
       "sampledata/system-test/load-player/speed/CY-SpeedUnit-002.voud" => "Resource/CY-SpeedUnit-002.voud",
       "sampledata/system-test/test-controller/widgets/mol/CY_MolWdgt-1.voud" => "Resource/CY_MolWdgt-1.voud",
+      "sampledata/system-test/test-controller/widgets/per/CY_PerWdgt-1.voud" => "Resource/CY_PerWdgt-1.voud",
       "sampledata/system-test/load-player/stars/iqb-player-stars-0.6.40.html" => "Resource/iqb-player-stars-0.6.40.html",
       "sampledata/system-test/load-player/speed/iqb-player-speedtest-9.9.99-cypress.html" => "Resource/iqb-player-speedtest-9.9.99-cypress.html",
       "sampledata/system-test/test-controller/widgets/calc/calculator-widget-1.2.html" => "Resource/calculator-widget-1.2.html",
       "sampledata/system-test/test-controller/widgets/mol/iqb-player-aspect-3.1.2.html" => "Resource/iqb-player-aspect-3.1.2.html",
       "sampledata/system-test/test-controller/widgets/mol/molecule-editor-widget-1.2.html" => "Resource/molecule-editor-widget-1.2.html",
+      "sampledata/system-test/test-controller/widgets/per/periodic-system-select-widget-1.2.html" => "Resource/periodic-system-select-widget-1.2.html"
 
 
 
