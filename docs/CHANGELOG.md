@@ -8,6 +8,7 @@
 - In den Fehlerdetails entfallen die Zeilen „Booklet“ und „Mode“ sowie die Liste weiterer Fehler; Fehler nach dem ersten erscheinen nur noch in der Browser-Konsole. (#1700)
 
 ## Fehlerbehebungen
+- „Testdurchführung beenden“ beendet laufende Tests auch dann in den Browsern der Teilnehmenden, wenn der Gruppen-Monitor den Sperrstatus sofort anzeigt. (#1056)
 - Nach „Test entsperren“ zeigt der Gruppen-Monitor den aktualisierten Status sofort an. Auch beim Sperren wird der Status ohne Neuladen aktualisiert. Der Hinweis zum Neustart entfällt zusammen mit dem Custom-Text `gm_control_unlock_success_warning`. (#1056)
 - Wer ohne Neuladen der Seite zu einem anderen Login wechselt, etwa über einen Direkt-Link wie `…/#/login-name`, sieht dessen Theme und die ihm zugewiesenen Bilder. Bisher blieben Theme und Bilder des vorherigen Logins bis zum Neuladen erhalten. Logins ohne eigenes Theme erhalten das in den Systemeinstellungen gewählte. (#1677)
 - Scheitert schon das Laden eines Tests, erscheint eine Fehlermeldung, etwa wenn die Adresse eines Tests aufgerufen wird, der zu einer früheren Anmeldung gehört. Ist die Sitzung ungültig, führt das Schließen der Meldung zur Anmeldung. Bisher blieb die Seite ohne Meldung halb aufgebaut.

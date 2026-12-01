@@ -339,26 +339,21 @@ export class TestSessionManager {
     );
   }
 
-  // todo unit test
   commandFinishEverything(): Observable<CommandResponse> {
-    const getUnlockedConnectedTestIds = () => Object.values(this._sessions$.getValue())
-      .filter(session => !['pending', 'locked'].includes(session.state) &&
-        !TestSessionUtil.hasState(session.data.testState, 'CONTROLLER', 'TERMINATED') &&
+    this.filters$.next([]);
+
+    // The lock broadcast can update the monitor before the terminate command is sent.
+    const unlockedSessions = this.sessions
+      .filter(session => session.data.testId > 0 && !['pending', 'locked'].includes(session.state));
+    const unlockedTestIds = unlockedSessions.map(session => session.data.testId);
+    const connectedTestIds = unlockedSessions
+      .filter(session => !TestSessionUtil.hasState(session.data.testState, 'CONTROLLER', 'TERMINATED') &&
         (TestSessionUtil.hasState(session.data.testState, 'CONNECTION', 'POLLING') ||
           TestSessionUtil.hasState(session.data.testState, 'CONNECTION', 'WEBSOCKET')))
       .map(session => session.data.testId);
-    const getUnlockedTestIds = () => Object.values(this._sessions$.getValue())
-      .filter(session => session.data.testId > 0)
-      .filter(session => !['pending', 'locked'].includes(session.state))
-      .map(session => session.data.testId);
 
-    this.filters$.next([]);
-
-    return this.bs.lock(this.groupName, getUnlockedTestIds())
-      .pipe(
-        delay(1500),
-        mergeMap(() => this.bs.command('terminate', ['lock'], getUnlockedConnectedTestIds()))
-      );
+    return this.bs.lock(this.groupName, unlockedTestIds)
+      .pipe(delay(1500), mergeMap(() => this.bs.command('terminate', ['lock'], connectedTestIds)));
   }
 
   sortSessions(sort: Sort, sessions: TestSession[]): TestSession[] {

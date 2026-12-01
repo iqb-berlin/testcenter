@@ -1,7 +1,7 @@
 /* eslint-disable class-methods-use-this */
 // eslint-disable-next-line max-classes-per-file
-import { TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { Pipe } from '@angular/core';
 import {
   Booklet, BookletError, CommandResponse, GroupMonitorConfig,
@@ -40,6 +40,10 @@ class MockBackendService {
     return of({ commandType: keyword, testIds });
   }
 
+  lock(groupName: string, testIds: number[]): Observable<CommandResponse> {
+    return of({ commandType: 'lock', testIds });
+  }
+
   cutConnection(): void {}
 }
 
@@ -75,6 +79,39 @@ describe('TestSessionManager', () => {
   it('should create', () => {
     expect(service).toBeTruthy();
   });
+
+  it('terminates connected tests even when the monitor receives their locked status first', fakeAsync(() => {
+    const backend = TestBed.inject(BackendService);
+    const groupName = 'unit-test-group-name';
+    const connected = {
+      ...unitTestExampleSessions[0].data,
+      testState: { status: 'running', CONTROLLER: 'RUNNING', CONNECTION: 'WEBSOCKET' }
+    };
+    const disconnected = {
+      ...unitTestExampleSessions[1].data,
+      testState: { status: 'running', CONTROLLER: 'RUNNING', CONNECTION: 'LOST' }
+    };
+    const sessions = new BehaviorSubject<TestSessionData[]>([connected, disconnected]);
+    spyOn(backend, 'observeSessionsMonitor').and.returnValue(sessions);
+    const lock = spyOn(backend, 'lock').and.callFake((_groupName, testIds) => {
+      sessions.next([connected, disconnected].map(session => ({
+        ...session,
+        testState: { ...session.testState, status: 'locked' }
+      })));
+      return of({ commandType: 'lock', testIds });
+    });
+    const command = spyOn(backend, 'command').and.callThrough();
+    service.disconnect();
+    service.connect(groupName);
+
+    service.commandFinishEverything().subscribe();
+    const expectedLockIds = jasmine.arrayWithExactContents([connected.testId, disconnected.testId]);
+    expect(lock).toHaveBeenCalledOnceWith(groupName, expectedLockIds);
+    expect(service.sessions.map(session => session.state)).toEqual(['locked', 'locked']);
+    tick(1500);
+    expect(command).toHaveBeenCalledOnceWith('terminate', ['lock'], [connected.testId]);
+    service.disconnect();
+  }));
 
   describe('sortSessions', () => {
     it('should sort by bookletName alphabetically', () => {
