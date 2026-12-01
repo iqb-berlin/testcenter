@@ -1,7 +1,10 @@
 # 19.2.0
 
-## Änderungen
-- Im Gruppen-Monitor lassen sich einzelne Knöpfe der Test-Steuerung ausblenden, damit sie nicht versehentlich benutzt werden. Dazu erhält das Monitor-Profil in der Testtakers-XML das Attribut `hiddenControls` mit einer durch Leerzeichen getrennten Liste aus `resume` (weiter), `pause`, `goto` (Springe zu), `unlock` (Test entsperren) und `finish` (Testung beenden), etwa `hiddenControls="goto unlock finish"`. Ohne das Attribut bleiben alle Knöpfe sichtbar. Wird der Gruppen-Monitor mit einem Profil geöffnet, erscheinen die Knöpfe erst, sobald das Profil geladen ist. Ohne Profil geöffnet zeigt der Gruppen-Monitor alle Knöpfe. (#1468)
+## Testleitungskonsole (Gruppen-Monitor)
+
+Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuert laufende Tests. In 19.2 lassen sich Teilnehmende gezielter finden und die Schaltflächen für die Teststeuerung pro Monitor-Profil anpassen.
+
+- Das Monitor-Profil kann einzelne Schaltflächen ausblenden, damit sie nicht versehentlich benutzt werden. Das Attribut `hiddenControls` enthält eine durch Leerzeichen getrennte Liste. Mögliche Werte sind `resume` (weiter), `pause`, `goto` (Springe zu), `unlock` (Test entsperren) und `finish` (Testung beenden). Ohne Profil oder ohne das Attribut zeigt die Konsole alle Schaltflächen. Bei einer Anmeldung mit Profil erscheinen die Schaltflächen erst, sobald das Profil geladen ist. (#1468)
 
   In der Testtakers-XML steht die Profildefinition unter `<Profiles>`. Der Monitor-Login verweist mit derselben Profil-ID darauf. Der Ausschnitt zeigt beide Stellen.
 
@@ -18,34 +21,47 @@
   </Login>
   ```
 
-- Der Quickfilter „Teilnehmende suchen“ ist im Gruppen-Monitor als kompaktes Suchfeld dauerhaft oben links über der Sitzungstabelle sichtbar. Mit dem Custom-Text `gm_search_testtaker` lassen sich der Platzhalter und die Beschriftung für Screenreader anpassen.
-- Für `monitor-group`-Logins wird jetzt der „Bearbeitungsstand“-Button angezeigt, mit dem man zu jeder Aufgabe navigieren kann. Es ist der gleiche Button wie im Review-Modus. (#1257)
-- Im Gruppen-Monitor ersetzen „Login“, „Code“ und „Suffix“ die Spalte „Teilnehmer“. Die Spalte „Suffix“ zeigt die zufällig erzeugte Kennung. Fehlt der Code, bleibt die Zelle leer. Die Tabelle sortiert standardmäßig aufsteigend nach Login. Ein Klick auf „Login“ kehrt die Reihenfolge der Login-Gruppen um. Innerhalb jeder Gruppe bleiben Codes und bei gleichem Code die Suffixe in aufsteigender Textreihenfolge, etwa `A10` vor `A2`. (#1101)
+- „Login“, „Code“ und „Suffix“ ersetzen die Spalte „Teilnehmer“. Das Suffix ist die zufällig erzeugte Kennung. Fehlt der Code, bleibt die Zelle leer. Die Tabelle sortiert standardmäßig aufsteigend nach Login. Ein Klick auf „Login“ kehrt die Reihenfolge der Login-Gruppen um. Innerhalb jeder Gruppe bleiben Codes und bei gleichem Code die Suffixe in aufsteigender Textreihenfolge, etwa `A10` vor `A2`. (#1101)
+- Das Suchfeld „Teilnehmende suchen“ ist dauerhaft oben links über der Sitzungstabelle sichtbar. Der Custom-Text `gm_search_testtaker` ändert den Platzhalter und die Beschriftung für Screenreader.
+- Benutzerdefinierte Filter unterstützen jetzt „Login“ und „Code“ als eigene Ziele. Die Kombination aus Login, Code und Suffix steht unter „Teilnehmer (Login/Code/Suffix)“ zur Auswahl. Die Spaltenüberschriften „Code“ und „Suffix“ lassen sich über `gm_col_code` und `gm_col_nameSuffix` anpassen. Für die Filterziele „Login“ und „Teilnehmer (Login/Code/Suffix)“ gibt es `gm_filter_target_loginName` und `gm_filter_target_personLabel`.
+- Wer mit einem `monitor-group`-Login ein Testheft öffnet, kann über „Bearbeitungsstand“ zu jeder Aufgabe wechseln. Die Schaltfläche entspricht der im Review-Modus. (#1257)
+- Bei wenig Platz in der Werkzeugleiste stehen „weiter“ und „pause“ untereinander. Die Schaltfläche „Testung beenden“ bleibt auch in einer niedrigen Ansicht durch Scrollen erreichbar. Die Zeilen der Sitzungstabelle sind an den Spaltenüberschriften ausgerichtet.
+- Die Standardtexte zum Entsperren lauten „Test entsperren“ (`gm_control_unlock`) und „Test freigeben“ (`gm_control_unlock_tooltip`).
+
+### TLK: Fehlerbehebungen
+
+- „Testdurchführung beenden“ beendet laufende Tests auch dann in den Browsern der Teilnehmenden, wenn die Konsole den Sperrstatus sofort anzeigt. (#1056)
+- Die Konsole zeigt den aktuellen Status sofort nach dem Sperren oder Entsperren eines Tests an. Der Hinweis zum Neustart entfällt zusammen mit dem Custom-Text `gm_control_unlock_success_warning`. (#1056)
+- Die Konsole aktualisiert den Sitzungsstatus in der Live-Ansicht, wenn die Verbindung einer Testperson abbricht.
+- Der Tooltip zur Blockzeit erscheint beim Hovern der gesamten Uhranzeige, wie beim Schloss. Er bleibt beim Starten, Pausieren und Ablaufen der Zeit sichtbar, solange der Mauszeiger über der Anzeige bleibt. (#829)
+- In der Testtakers-XML definierte Aktivitätsfilter mit `type="equal"` lassen sich bearbeiten. Bisher brach der Dialog bei einem einzelnen Zustandswert mit „Value must be an array in multiple-selection mode“ ab. (#1107)
+- Wenn die Bearbeitung eines Filters abgebrochen wird, bleibt der ursprüngliche Filter unverändert. Bisher übernahm die Konsole Änderungen bereits vor dem Speichern.
+- Die Bestätigung nach „Springe zu“ nennt den angesprungenen Block auch dann, wenn die Konsole die Blockauswahl anschließend leert oder den nächsten Block auswählt.
+- Nach dem erfolgreichen Start eines Abschnitts leert die Konsole die Blockauswahl, wenn das Profil `autoselectNextBlock="no"` setzt. Das verhindert, dass der gerade gestartete Abschnitt für einen erneuten Start ausgewählt bleibt. Bei aktivierter automatischer Auswahl wählt die Konsole den nächsten Block. (#1100)
+- Bei adaptiven Tests zeigt „Nur Blöcke“ dieselben Blöcke wie die vollständige Ansicht. Trifft eine `<Show>`-Bedingung für eine Testperson nicht zu, erscheint der Block für sie in keiner der beiden Ansichten als Ziel für „Springe zu“. (#1256)
+
+## Änderungen
+
 - Der Text im Fehlerdialog richtet sich nach dem Login: Testpersonen sehen überall den Custom-Text `booklet_errormessage`, bei ungültiger Sitzung den neuen Custom-Text `booklet_sessionerrormessage`. Alle anderen sehen einen allgemeinen Text oder den Hinweis, dass die Sitzung ungültig ist und das Schließen abmeldet. Bisher erschien `booklet_errormessage` nur im Test, dort auch bei ungültiger Sitzung, obwohl das Schließen abmeldet; außerhalb des Tests wählte der Dialog einen von vier Texten nach Fehlertyp, teils irreführend, etwa „Programmfehler“ bei einem gesperrten Test. (#1700)
 - In den Fehlerdetails entfallen die Zeilen „Booklet“ und „Mode“ sowie die Liste weiterer Fehler; Fehler nach dem ersten erscheinen nur noch in der Browser-Konsole. (#1700)
 
 ## Fehlerbehebungen
-- „Testdurchführung beenden“ beendet laufende Tests auch dann in den Browsern der Teilnehmenden, wenn der Gruppen-Monitor den Sperrstatus sofort anzeigt. (#1056)
-- Nach „Test entsperren“ zeigt der Gruppen-Monitor den aktualisierten Status sofort an. Auch beim Sperren wird der Status ohne Neuladen aktualisiert. Der Hinweis zum Neustart entfällt zusammen mit dem Custom-Text `gm_control_unlock_success_warning`. (#1056)
+
 - Wer ohne Neuladen der Seite zu einem anderen Login wechselt, etwa über einen Direkt-Link wie `…/#/login-name`, sieht dessen Theme und die ihm zugewiesenen Bilder. Bisher blieben Theme und Bilder des vorherigen Logins bis zum Neuladen erhalten. Logins ohne eigenes Theme erhalten das in den Systemeinstellungen gewählte. (#1677)
 - Scheitert schon das Laden eines Tests, erscheint eine Fehlermeldung, etwa wenn die Adresse eines Tests aufgerufen wird, der zu einer früheren Anmeldung gehört. Ist die Sitzung ungültig, führt das Schließen der Meldung zur Anmeldung. Bisher blieb die Seite ohne Meldung halb aufgebaut.
 - Es erscheint höchstens ein Fehlerdialog. Bisher öffnete außerhalb eines Tests jeder weitere Fehler einen weiteren Dialog. (#1700)
-- Im Gruppen-Monitor erscheint der Tooltip zur Blockzeit beim Überfahren der gesamten Uhranzeige wie beim Schloss. Er bleibt beim Starten, Pausieren und Ablaufen der Zeit sichtbar, solange der Mauszeiger über der Anzeige bleibt. (#829)
-- In der Testtakers-XML definierte Aktivitätsfilter mit `type="equal"` lassen sich im Gruppen-Monitor bearbeiten. Bisher brach der Dialog bei einem einzelnen Zustandswert mit „Value must be an array in multiple-selection mode“ ab. (#1107)
-- Beim Abbrechen der Filterbearbeitung im Gruppen-Monitor bleibt der ursprüngliche Filter unverändert. Bisher wurden Änderungen bereits vor dem Speichern auf den aktiven Filter übertragen.
 - Ressourcen-Pakete mit groß geschriebener Endung (z. B. `geogebra.ITCR.ZIP`) können von Units genutzt werden. Bisher scheiterte das Hochladen mit „Could not extract package“.
 - Ein Ressourcen-Paket und eine Ressource mit dem Namen des Pakets ohne Endung (`geogebra.itcr.zip` und `geogebra`) werden beim Hochladen abgelehnt, wenn das jeweils andere schon vorhanden ist. Bisher brach das Hochladen der Ressource mit einem Serverfehler ab, und ein so hochgeladenes Paket wurde gespeichert, ließ sich aber nicht nutzen.
-- Die Bestätigung nach „Springe zu“ im Gruppen-Monitor nennt den angesprungenen Block auch dann, wenn die Blockauswahl anschließend geleert oder der nächste Block ausgewählt wird.
-- Im Gruppen-Monitor wird die Blockauswahl nach erfolgreichem Starten eines Abschnitts geleert, wenn das Monitor-Profil die automatische Auswahl des nächsten Blocks deaktiviert (`autoselectNextBlock="no"`). So bleibt der gerade gestartete Abschnitt nicht versehentlich für einen erneuten Start ausgewählt. Bei aktivierter automatischer Auswahl wird weiterhin der nächste Block ausgewählt. (#1100)
-- Im Gruppen-Monitor zeigt die Ansicht „Nur Blöcke“ bei adaptiven Tests nur die Blöcke, die zum Test der jeweiligen Testperson gehören, wie die vollständige Ansicht. Bisher erschienen dort alle Blöcke, auch die für diesen Test ausgeblendeten (`<Show>`), und ließen sich als Ziel für „Springe zu“ auswählen. (#1256)
 
 ## Betrieb & Schnittstellen
-- Das Attribut `hiddenControls` am Gruppen-Monitor-Profil setzt Testtakers-XSD 18.3 voraus. `GET /monitor/profile/{profile_id}` liefert unter `settings` zusätzlich `hiddenControls`. (#1468)
+
+- Das Attribut `hiddenControls` am Profil der Testleitungskonsole setzt Testtakers-XSD 18.3 voraus. `GET /monitor/profile/{profile_id}` liefert unter `settings` zusätzlich `hiddenControls`. (#1468)
+- Filter im Monitor-Profil der Testtakers-XML unterstützen die Ziele `loginName` und `code`.
+- `GET /monitor/test-sessions` und `GET /monitor/group/{group_name}/test-sessions` liefern zusätzlich `loginName`, `code` und `nameSuffix`. `nameSuffix` enthält die zufällig erzeugte Kennung. Fehlt der Code oder die Kennung, entfällt das jeweilige Feld. Sitzungsdaten im WebSocket-Kanal `test-sessions` enthalten dieselben Felder. (#1101)
 - S3: Das Backend kann die Dateien der Arbeitsbereiche in einem S3-kompatiblen Bucket ablegen statt im Dateisystem, etwa bei AWS, STACKIT oder SeaweedFS; die Browser der Testpersonen laden die Dateien der Tests dann direkt aus dem Bucket. Eingeschaltet wird es mit `STORAGE_DRIVER=s3` (Docker Compose) bzw. `objectStore.enabled` (Helm), nur bei neuen Installationen. Einstellungen, Anforderungen an den Bucket und Folgen beschreibt die Seite [S3 storage](https://iqb-berlin.github.io/testcenter/pages/storage-s3.html).
 - Mit S3 enthalten Sicherungen von `make testcenter-backup` die Dateien der Arbeitsbereiche nicht; `make testcenter-backup` und `make testcenter-restore` weisen darauf hin. Der Bucket ist mit den Werkzeugen des Anbieters zu sichern, etwa über Versionierung.
 - Das Backend startet nur, wenn es in den Speicher schreiben kann: Beim Start legt es eine Prüfdatei an und löscht sie wieder, ein Fehler nennt Bucket und Endpunkt bzw. das Verzeichnis. Das gilt auch für das Dateisystem; dort fielen fehlende Schreibrechte bisher erst beim ersten Hochladen auf.
 - Neue Abhängigkeit des Backends: `async-aws/s3`.
-- `GET /monitor/test-sessions` und `GET /monitor/group/{group_name}/test-sessions` liefern zusätzlich `loginName`, `code` und `nameSuffix`. `nameSuffix` enthält die zufällig erzeugte Kennung. Fehlt der Code oder die Kennung, fehlt auch das jeweilige Feld im response. Sitzungsdaten im WebSocket-Kanal `test-sessions` enthalten dieselben Felder. (#1101)
 - Die undokumentierte Umgebungsvariable `OVERRIDE_CONFIG` wird nicht mehr ausgewertet; das Backend wird nur noch über die einzeln benannten Umgebungsvariablen konfiguriert. Bisher konnte sie als INI-Text beliebige Einstellungen des Backends überschreiben, wurde vom Testcenter selbst seit 19.0.0 nicht mehr verwendet.
 - Datenbank: Neue Spalte `workspaces.locked_at`. Während eines Uploads oder Löschvorgangs sperrt sie den Arbeitsbereich für weitere solche Aktionen. Bisher übernahm das eine Datei `.lock` im Workspace-Ordner, die mehrere Backend-Container ohne gemeinsames Laufwerk nicht teilen können.
 - Helm: Der File-Server liefert die vom Superadmin hochgeladenen Bilder (Logo, Illustrationen) aus. Bisher fehlte dafür ein Eintrag in seiner nginx-Konfiguration, und die Bilder erschienen nicht.

@@ -10,8 +10,8 @@ const browserslist = require('browserslist');
 const cliPrint = require('./helper/cli-print');
 const packageJSON = require('../frontend/package.json');
 
-const commonDir = fs.realpathSync(`${__dirname}'/../common`);
-const definitionsDir = fs.realpathSync(`${__dirname}'/../definitions`);
+const commonDir = fs.realpathSync(`${__dirname}/../common`);
+const definitionsDir = fs.realpathSync(`${__dirname}/../definitions`);
 
 /**
  * Creates class for booklet-configurations. `frontend/src/app/shared/classes/booklet-config.class.ts`
