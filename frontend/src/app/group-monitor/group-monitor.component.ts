@@ -134,7 +134,6 @@ export class GroupMonitorComponent implements OnInit, OnDestroy {
     if (commandResponse.commandType === 'goto' && commandResponse.blockId) {
       command += ` ${this.cts.getCustomText('gm_col_blockLabel') || 'Block'} ${commandResponse.blockId}`;
     }
-    const successWarning = this.cts.getCustomText(`gm_control_${commandResponse.commandType}_success_warning`) || '';
     if (!commandResponse.testIds.length) {
       return {
         level: 'warning',
@@ -144,10 +143,10 @@ export class GroupMonitorComponent implements OnInit, OnDestroy {
       };
     }
     return {
-      level: successWarning ? 'warning' : 'info',
-      text: '`%s` an `%s` tests gesendet! %s',
+      level: 'info',
+      text: '`%s` an `%s` tests gesendet!',
       customtext: 'gm_message_command_sent_n_sessions',
-      replacements: [command, commandResponse.testIds.length.toString(10), successWarning]
+      replacements: [command, commandResponse.testIds.length.toString(10)]
     };
   }
 

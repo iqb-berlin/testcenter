@@ -326,7 +326,7 @@ paths:
               - 2
       responses:
         "200":
-          description: tests unlocked
+          description: Tests unlocked. The response has an empty body.
         "401":
           description: Not authenticated
           content:
@@ -382,7 +382,7 @@ paths:
               - 2
       responses:
         "200":
-          description: tests unlocked
+          description: Tests locked. The response has an empty body.
         "401":
           description: Not authenticated
           content:

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Slim\Exception\HttpNotFoundException;
@@ -133,5 +134,50 @@ final class MonitorControllerTest extends TestCase {
     $response = $this->putCommand('[]', $adminDAO);
 
     static::assertEquals(201, $response->getStatusCode());
+  }
+
+  public static function lockStatusChanges(): array {
+    return [
+      'lock a running test' => ['lock', 'locked'],
+      'unlock a started test' => ['unlock', 'running'],
+      'unlock a pending test' => ['unlock', 'pending']
+    ];
+  }
+
+  #[DataProvider('lockStatusChanges')]
+  function test_lockStatusChange_broadcastsPersistedTestState(string $action, string $expectedStatus): void {
+    require_once 'test/unit/TestDB.class.php';
+
+    TestDB::setUp();
+    $testDAO = new TestDAO();
+    $testDAO->runFile(ROOT_DIR . '/backend/test/unit/testdata.sql');
+    if ($action === 'unlock') {
+      $testDAO->_('update tests set locked = true, running = :running where id = 1', [
+        ':running' => $expectedStatus === 'pending' ? '0' : '1'
+      ]);
+    }
+
+    $message = null;
+    $this->broadcastServiceMock
+      ->expects('sessionChange')
+      ->once()
+      ->andReturnUsing(static function (SessionChangeMessage $sessionChange) use (&$message): ?string {
+        $message = $sessionChange->jsonSerialize();
+        return null;
+      });
+
+    $groupName = 'sample_group';
+    $request = RequestCreator::create('POST', "/monitor/group/{$groupName}/tests/{$action}", '{"testIds":[1]}')
+      ->withAttribute('group_name', $groupName)
+      ->withAttribute('AuthToken', new AuthToken('monitor_token', 7, 'person', 1, 'monitor-group', $groupName));
+
+    $response = $action === 'lock'
+      ? MonitorController::postLock($request, ResponseCreator::createEmpty())
+      : MonitorController::postUnlock($request, ResponseCreator::createEmpty());
+
+    static::assertSame(200, $response->getStatusCode());
+    $savedState = $testDAO->getTestSession(1)['laststate'];
+    static::assertSame(['CURRENT_UNIT_ID' => 'UNIT_1', 'status' => $expectedStatus], $savedState);
+    static::assertSame($savedState, $message['testState']);
   }
 }

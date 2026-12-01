@@ -100,14 +100,14 @@ class MonitorController extends Controller {
         throw new HttpBadRequestException($request, "Test `$testId` not found in group `$groupName`");
       }
 
-      self::testDAO()->unlockTest($testId);
+      $testState = self::testDAO()->unlockTest($testId);
 
       BroadcastService::sessionChange(
         SessionChangeMessage::testState(
           $groupName,
           (int) $testSession['person_id'],
           $testId,
-          $testSession['laststate']
+          $testState
         )
       );
     }
@@ -129,7 +129,7 @@ class MonitorController extends Controller {
         throw new HttpBadRequestException($request, "Test `$testId` not found in group `$groupName`");
       }
 
-      self::testDAO()->lockTest($testId);
+      $testState = self::testDAO()->lockTest($testId);
 
       self::testDAO()->addTestLogs([new TestLog($testId, 'locked by monitor', 0, (string) $authToken->getId())]);
       BroadcastService::sessionChange(
@@ -137,7 +137,7 @@ class MonitorController extends Controller {
           $groupName,
           (int) $testSession['person_id'],
           $testId,
-          $testSession['laststate']
+          $testState
         )
       );
     }

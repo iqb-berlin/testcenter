@@ -450,26 +450,30 @@ class TestDAO extends DAO {
     return $newState['newState'];
   }
 
-  // TODO unit test
-  public function lockTest(int $testId): void {
-    $this->changeTestLockStatus($testId, unlock: false);
+  public function lockTest(int $testId): array {
+    return $this->changeTestLockStatus($testId, unlock: false);
   }
 
-  // TODO unit test
-  public function unlockTest(int $testId): void {
-    $this->changeTestLockStatus($testId, unlock: true);
+  public function unlockTest(int $testId): array {
+    return $this->changeTestLockStatus($testId, unlock: true);
   }
 
-  // TODO unit test
-  private function changeTestLockStatus(int $testId, bool $unlock): void {
-    $this->_(
-      'update tests set locked = :locked , timestamp_server = :timestamp where id = :id',
+  private function changeTestLockStatus(int $testId, bool $unlock): array {
+    $test = $this->_(
+      'update tests set locked = :locked, timestamp_server = :timestamp where id = :id
+       returning locked, running, laststate as "testState"',
       [
         ':locked' => $unlock ? '0' : '1',
         ':id' => $testId,
         ':timestamp' => TimeStamp::toSQLFormat(TimeStamp::now())
       ]
     );
+
+    if ($test === null) {
+      throw new HttpError('Test not found', 404);
+    }
+
+    return $this->getTestFullState($test);
   }
 
   /* TODO decide on what to do with the different dataTypes per player/unit: the database makes it possible, but the
