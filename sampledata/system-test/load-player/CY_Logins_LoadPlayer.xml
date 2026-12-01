@@ -4,7 +4,7 @@
 
   <Metadata></Metadata>
 
-  <Group id="group1" label="Group-1">
+  <Group id="stars" label="stars-group">
     <Login mode="run-review" name="stars-1" pw="123">
       <Booklet>Cy-Bklt_Stars-1</Booklet>
       <ViewSettings>
@@ -48,6 +48,12 @@
         </codeInput>
       </ViewSettings>
     </Login>
-
   </Group>
+
+  <Group id="speed" label="speed-group">
+    <Login mode="run-hot-restart" name="speed-1" pw="123">
+      <Booklet>Cy-Bklt_Speed-1</Booklet>
+    </Login>
+  </Group>
+
 </Testtakers>
