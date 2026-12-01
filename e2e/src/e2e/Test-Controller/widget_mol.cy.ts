@@ -12,7 +12,8 @@ import {
   selectResultGroup, logoutAdmin, deleteDownloadsFolder
 } from '../utils';
 
-describe('Check molecule results in responses', { testIsolation: false }, () => {
+// TODO: Deaktiviert weil nur für die manuelle Ausführung gedacht
+describe.skip('Check molecule results in responses', { testIsolation: false }, () => {
   before(() => {
     cleanUp();
     deleteDownloadsFolder();

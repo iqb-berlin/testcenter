@@ -13,7 +13,8 @@ import {
   selectResultGroup, logoutAdmin
 } from '../utils';
 
-describe('Check calculator booklet position', { testIsolation: false }, () => {
+// TODO: Deaktiviert weil nur für die manuelle Ausführung gedacht
+describe.skip('Check calculator booklet position', { testIsolation: false }, () => {
   before(() => {
     cleanUp();
     resetBackendTestData();
@@ -49,7 +50,7 @@ describe('Check calculator booklet position', { testIsolation: false }, () => {
   });
 });
 
-describe('Check log files for the calculator result', { testIsolation: false }, () => {
+describe.skip('Check log files for the calculator result', { testIsolation: false }, () => {
   before(() => {
     cleanUp();
     resetBackendTestData();
