@@ -203,9 +203,15 @@ export const logoutFromTestNoConfirmation = (): Chainable => {
     }
     cy.url().should('eq', `${baseUrl}/#/r/starter`);
     cy.contains('Übersicht').should('be.visible');
-    logout();
+    cy.get('[data-cy="account-button"]')
+      .click();
+    cy.get('[data-cy="logout-button"]')
+      .click();
+    cy.get('[data-cy="dialog-confirm"]')
+      .click();
     cy.wait('@waitForDeleteSession');
-    cy.get('[data-cy="login-admin-form"]');
+    cy.get('[data-cy="login-admin-form"]')
+      .should('be.visible');
   });
 };
 
@@ -466,7 +472,8 @@ export const logout = () => {
   cy.get('[data-cy="account-button"]').click();
   cy.get('[data-cy="logout-button"]').click();
   cy.get('[data-cy="dialog-confirm"]').click();
-  cy.get('[data-cy="login-admin-form"]');
+  cy.get('[data-cy="login-admin-form"]')
+    .should('be.visible');
 };
 
 export const checkUserName = (name: string) => {
