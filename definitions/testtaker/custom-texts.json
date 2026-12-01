@@ -372,10 +372,6 @@
     "label" : "Control: Springe zu Block - soll Zeit wiederhergestellt werden? - Überschrift",
     "defaultvalue" : "Sprung bestätigen"
   },
-  "gm_control_unlock_success_warning" : {
-    "label" : "Wird angezeigt, wenn Tests entsperrt wurden",
-    "defaultvalue" : "ACHTUNG! Die betreffenden Browser und diese Testleiterkonsole müssen ggf. neu gestartet werden."
-  },
   "gm_control_finish_everything" : {
     "label" : "Control: Testung beenden",
     "defaultvalue" : "Testung beenden"
