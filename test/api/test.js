@@ -11,7 +11,7 @@ const jsonTransform = require('../../scripts/helper/json-transformer');
 const testConfig = require('../config.json');
 const { mergeSpecFiles, clearTmpDir } = require('../../scripts/update-specs');
 
-const tmpDir = fs.realpathSync(`${__dirname}'/../../tmp`);
+const tmpDir = fs.realpathSync(`${__dirname}/../../tmp`);
 
 const getStatus = async statusRequest => {
   const startTime = Date.now();

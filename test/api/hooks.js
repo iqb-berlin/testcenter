@@ -8,7 +8,7 @@ const Multipart = require('../../node_modules/multi-part');
 const skipAfterFirstFail = true; // change this to debug
 let errorOccurred = false;
 
-const sampledataDir = fs.realpathSync(`${__dirname}'/../../sampledata`);
+const sampledataDir = fs.realpathSync(`${__dirname}/../../sampledata`);
 
 const changeAuthToken = (transaction, newAuthTokenData) => {
   if (typeof transaction.request.headers.AuthToken === 'undefined') {

@@ -103,7 +103,6 @@ test-file-server-api:
 			npm run file-server:api-test
 	@$(COMPOSE_DEV)\
 		down
-	@docker image rm testcenter-task-runner-file-server
 
 # Performs some e2e tests with CyPress against real backend and services
 # Param: (optional) spec - comma-separated Cypress spec paths relative to e2e; omit for all.
