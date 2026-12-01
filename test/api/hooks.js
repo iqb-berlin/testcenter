@@ -292,6 +292,10 @@ const finishAfterError = (transaction, done) => {
 
 dreddHooks.beforeEach(beforeEach);
 dreddHooks.beforeEachValidation(beforeEachValidation);
+dreddHooks.before('specs > /monitor/profile/{profile_id} > Get a monitor profile > 200 > application/json', (transaction, done) => {
+  transaction.request.headers.AuthToken = 'static:person:sample_group_test-group-monitor-2_';
+  done();
+});
 dreddHooks.before('specs > /workspace/{ws_id}/file > upload file > 201 > application/json', attachUploadFile);
 dreddHooks.before('specs > /workspace/{ws_id}/file > upload file > 207 > application/json', addInvalidUploadFile);
 dreddHooks.before('specs > /workspace/{ws_id}/file > upload file > 401', attachUploadFile);

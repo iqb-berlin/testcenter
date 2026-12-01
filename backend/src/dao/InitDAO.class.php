@@ -169,6 +169,12 @@ class InitDAO extends SessionDAO {
     $loginSession = $this->createLoginSession($login);
     $personsSessions['test-group-monitor'] = $this->createOrUpdatePersonSession($loginSession, '');
 
+    $profileMonitorSession = $this->getOrCreateLoginSession('test-group-monitor-2', 'user123');
+    if ($profileMonitorSession instanceof FailedLogin) {
+      throw new RuntimeException('Could not create the sample monitor session with profiles.');
+    }
+    $personsSessions['test-group-monitor-2'] = $this->createOrUpdatePersonSession($profileMonitorSession, '');
+
     $login = new Login(
       'expired-group-monitor',
       'user123',

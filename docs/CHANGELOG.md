@@ -2,6 +2,22 @@
 
 ## Änderungen
 - Im Gruppen-Monitor lassen sich einzelne Knöpfe der Test-Steuerung ausblenden, damit sie nicht versehentlich benutzt werden. Dazu erhält das Monitor-Profil in der Testtakers-XML das Attribut `hiddenControls` mit einer durch Leerzeichen getrennten Liste aus `resume` (weiter), `pause`, `goto` (Springe zu), `unlock` (Test entsperren) und `finish` (Testung beenden), etwa `hiddenControls="goto unlock finish"`. Ohne das Attribut bleiben alle Knöpfe sichtbar. Wird der Gruppen-Monitor mit einem Profil geöffnet, erscheinen die Knöpfe erst, sobald das Profil geladen ist. Ohne Profil geöffnet zeigt der Gruppen-Monitor alle Knöpfe. (#1468)
+
+  In der Testtakers-XML steht die Profildefinition unter `<Profiles>`. Der Monitor-Login verweist mit derselben Profil-ID darauf. Der Ausschnitt zeigt beide Stellen.
+
+  ```xml
+  <Profiles>
+    <GroupMonitor>
+      <Profile id="aufsicht" label="Aufsicht" hiddenControls="goto unlock finish"/>
+    </GroupMonitor>
+  </Profiles>
+
+  <!-- Innerhalb der Gruppe (<Group>) -->
+  <Login mode="monitor-group" name="aufsicht-login">
+    <Profile id="aufsicht"/>
+  </Login>
+  ```
+
 - Der Quickfilter „Teilnehmende suchen“ ist im Gruppen-Monitor als kompaktes Suchfeld dauerhaft oben links über der Sitzungstabelle sichtbar. Mit dem Custom-Text `gm_search_testtaker` lassen sich der Platzhalter und die Beschriftung für Screenreader anpassen.
 - Für `monitor-group`-Logins wird jetzt der „Bearbeitungsstand“-Button angezeigt, mit dem man zu jeder Aufgabe navigieren kann. Es ist der gleiche Button wie im Review-Modus. (#1257)
 - Im Gruppen-Monitor ersetzen „Login“, „Code“ und „Suffix“ die Spalte „Teilnehmer“. Die Spalte „Suffix“ zeigt die zufällig erzeugte Kennung. Fehlt der Code, bleibt die Zelle leer. Die Tabelle sortiert standardmäßig aufsteigend nach Login. Ein Klick auf „Login“ kehrt die Reihenfolge der Login-Gruppen um. Innerhalb jeder Gruppe bleiben Codes und bei gleichem Code die Suffixe in aufsteigender Textreihenfolge, etwa `A10` vor `A2`. (#1101)

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Testtaker 18.0",
-  "schema_version": "18.0",
+  "title": "Testtaker 18.3",
+  "schema_version": "18.3",
   "description": "Festlegung von Logins, Gruppen und Testheften für die Testdurchführung im IQB-Testcenter. **[Hier](https://iqb-berlin.github.io/tba-info/study-run/preparation/test-files/testtaker-xml.html#aufbau) ist eine beispielhafte Testtaker-XML's zu finden.**",
   "type": "object",
   "required": [
@@ -79,7 +79,7 @@
           },
           "validFor": {
             "type": "integer",
-            "description": "Dauer in Minuten, für die die Testung freigegeben ist."
+            "description": "Dauer in Minuten, für die die Testung freigegeben ist.Nach Ablauf ist keine erneute Anmeldung möglich."
           },
           "AssetAssignments": {
             "$ref": "#/$defs/AssetAssignments"
@@ -147,7 +147,18 @@
         },
         "mode": {
           "type": "string",
-          "description": "Durchführungsmodus für den Login. Die Dokumentation der Modi erfolgt separat und ist [**hier**](https://iqb.pages.cms.hu-berlin.de/testcenter/pages/test-mode.html) zu finden."
+          "description": "Durchführungsmodus für den Login. Die Dokumentation der Modi erfolgt separat und ist [**hier**](https://iqb.pages.cms.hu-berlin.de/testcenter/pages/test-mode.html) zu finden.",
+          "enum": [
+            "run-hot-return",
+            "run-hot-restart",
+            "run-trial",
+            "run-review",
+            "monitor-group",
+            "monitor-study",
+            "sys-check-login",
+            "run-demo",
+            "run-simulation"
+          ]
         },
         "Booklet": {
           "type": "array",
@@ -292,9 +303,9 @@
         },
         "hiddenControls": {
           "type": "string",
-          "description": "Durch Leerzeichen getrennte Liste der Knöpfe der Test-Steuerung, die der Gruppenmonitor nicht anzeigt, z. B. `goto unlock finish`. Mögliche Werte: `resume` (weiter), `pause` (pause), `goto` (Springe zu), `unlock` (Test entsperren), `finish` (Testung beenden). Ohne Angabe sind alle Knöpfe sichtbar."
+          "description": "Durch Leerzeichen getrennte Liste der Knöpfe der Test-Steuerung, die der Gruppenmonitor nicht anzeigt, z. B. `goto unlock finish`. Mögliche Werte: `resume` (weiter), `pause` (pause), `goto` (Springe zu), `unlock` (Test entsperren), `finish` (Testung beenden). Ohne Angabe sind alle Knöpfe sichtbar. Das Ausblenden schützt vor versehentlicher Bedienung, schränkt aber nicht ein, was der Login darf."
         },
-        "filters": {
+        "Filter": {
           "type": "array",
           "items": {
             "type": "object",
@@ -304,6 +315,7 @@
               },
               "field": {
                 "type": "string",
+                "description": "Das Feld, nach dem gefiltert wird. `loginName` und `code` vergleichen den Login bzw. den Code für sich. `personLabel` vergleicht Login, Code und Suffix als einen Wert, verbunden durch Schrägstriche, z. B. `test/aaa/xyz`.",
                 "enum": [
                   "bookletLabel",
                   "personLabel",
@@ -327,7 +339,8 @@
                 "enum": ["equal", "substring", "regex"]
               },
               "value": {
-                "type": "string"
+                "type": "string",
+                "description": "Der Wert, auf den gefiltert wird. Wenn field='state', sind folgende Werte erlaubt: monitor_group, demo, pending, locked, error, controller_terminated, connection_lost, paused, focus_lost, idle"
               },
               "subValue": {
                 "type": "string"
