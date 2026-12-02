@@ -174,7 +174,7 @@ $app->group('/attachments', function (RouteCollectorProxy $group) {
   ->add(new MayModifyAttachments())
   ->add(new RequireToken('person', 'admin'));
 
-$app->get('/workspace/{ws_id}/studyresults', [WorkspaceController::class, 'getResults'])
+$app->get('/workspace/{ws_id}/studyresults', [WorkspaceController::class, 'getStudyResults'])
   ->add(new IsGroupMonitor())
   ->add(new RequireToken('person'));
 
