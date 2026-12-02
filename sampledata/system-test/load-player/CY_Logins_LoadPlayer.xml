@@ -56,4 +56,10 @@
     </Login>
   </Group>
 
+  <Group id="aspect" label="aspect-group">
+    <Login mode="run-hot-restart" name="aspect-1" pw="123">
+      <Booklet>Cy-Bklt_Aspect-1</Booklet>
+    </Login>
+  </Group>
+
 </Testtakers>
