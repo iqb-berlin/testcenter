@@ -288,15 +288,16 @@ final class AdminDAOTest extends TestCase {
     static::assertNotEquals($first, $second);
   }
 
-  function test_getTest() {
-    $expectation = [
-      'locked' => false,
-      'id' => '1',
-      'laststate' => '{"CURRENT_UNIT_ID": "UNIT_1"}',
-      'label' => 'first test label'
-    ];
-    $result = $this->dbc->getTest(1);
-    static::assertEquals($expectation, $result);
+  function test_getTestAffiliations(): void {
+    static::assertSame(
+      [
+        1 => ['workspaceId' => 1, 'groupName' => 'sample_group'],
+        // the login of test 3 no longer exists
+        3 => ['workspaceId' => 1, 'groupName' => null]
+      ],
+      $this->dbc->getTestAffiliations([1, 3, 99])
+    );
+    static::assertSame([], $this->dbc->getTestAffiliations([]));
   }
 
   function test_deleteResultData() {

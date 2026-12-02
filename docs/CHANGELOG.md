@@ -52,6 +52,7 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - Es erscheint höchstens ein Fehlerdialog. Bisher öffnete außerhalb eines Tests jeder weitere Fehler einen weiteren Dialog. (#1700)
 - Ressourcen-Pakete mit groß geschriebener Endung (z. B. `geogebra.ITCR.ZIP`) können von Units genutzt werden. Bisher scheiterte das Hochladen mit „Could not extract package“.
 - Ein Ressourcen-Paket und eine Ressource mit dem Namen des Pakets ohne Endung (`geogebra.itcr.zip` und `geogebra`) werden beim Hochladen abgelehnt, wenn das jeweils andere schon vorhanden ist. Bisher brach das Hochladen der Ressource mit einem Serverfehler ab, und ein so hochgeladenes Paket wurde gespeichert, ließ sich aber nicht nutzen.
+- Monitor-Logins erreichen nur noch die Tests ihrer eigenen Gruppen: ein `monitor-group`-Login die der eigenen Gruppe, ein `monitor-study`-Login die aller Gruppen seines Arbeitsbereichs. Bisher ließen sich mit direkten Aufrufen der API auch Tests fremder Gruppen und fremder Arbeitsbereiche steuern, sperren und entsperren sowie die Sitzungen fremder Gruppen abrufen; die Oberfläche bot das nicht an. (#82)
 
 ## Betrieb & Schnittstellen
 
@@ -73,6 +74,8 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - API: Die Routen für die vom Superadmin hochgeladenen Bilder (`/assets`, `/asset-assignments`, `/public/uploaded_assets/{name}`) sind in der API-Dokumentation beschrieben.
 - (potenziell breaking) API: Die Route `POST /clear-cache` entfällt. Sie war nicht dokumentiert und damit nicht Teil der öffentlichen Schnittstelle. Sie sollte über den Header `Clear-Site-Data` den Browser-Cache leeren, wenn nach einem Fehler oder über den Knopf „Neu laden“ die Seite neu geladen wird. Nach einem Fehler wurde sie aber nie aufgerufen, und für den Knopf fehlten im Header die vom Standard verlangten Anführungszeichen.
 - Helm: Das Chart lässt sich in jeden Namespace installieren. Bisher waren die Traefik-Ressourcen und die Redis-Adresse des File-Servers auf den Namespace `tc` festgelegt, und in einem anderen Namespace fehlten dem File-Server die Verbindung zu Redis und den Routen das Ziel.
+- API: `PUT /monitor/command`, `POST /monitor/group/{group_name}/tests/lock` und `POST /monitor/group/{group_name}/tests/unlock` antworten mit `403` und führen nichts aus, wenn einer der Tests nicht im Arbeitsbereich und in einer Gruppe des Monitor-Logins liegt (bei `lock` und `unlock`: in der Gruppe aus dem Pfad), und mit `404`, wenn einer der Tests nicht existiert. Bisher prüfte `command` nur, ob die Tests existieren; `lock` und `unlock` verglichen die Tests nur mit der frei wählbaren Gruppe aus dem Pfad und antworteten bei einer Abweichung mit `400`, nachdem die davor genannten Tests schon gesperrt bzw. entsperrt waren. (#82)
+- API: Alle Routen unter `/monitor/group/{group_name}` antworten mit `403`, wenn das Login die Gruppe nicht überwacht. Das gilt auch für `GET /monitor/group/{group_name}`, das für unbekannte Gruppen bisher mit `404` antwortete. `GET /monitor/test-sessions` liefert einem `monitor-group`-Login die Sitzungen seiner Gruppe; bisher war die Antwort leer. (#82)
 
 # 19.1.0
 

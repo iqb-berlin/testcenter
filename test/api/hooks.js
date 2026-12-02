@@ -152,7 +152,6 @@ const beforeEach = async (transaction, done) => {
         });
         changeUri(transaction, {
           '/workspace/1': '/workspace/13',
-          '/group/sample_group': '/group/invalid_group',
           '/test/1/connection-lost': '/test/13/connection-lost',
           '/SAMPLE_UNITCONTENTS.HTM': '/not-existing-unit'
         });
@@ -345,4 +344,9 @@ dreddHooks.before('specs > /asset-assignments > get the assets of the user inter
 dreddHooks.before('specs > /assets > upload an asset > 200 > application/json', skipTransaction);
 dreddHooks.before('specs > /assets/{id} > delete an asset > 200 > application/json', skipTransaction);
 dreddHooks.before('specs > /asset-assignments > assign assets to slots > 200 > application/json', skipTransaction);
+dreddHooks.before('specs > /monitor/command > send command > 404', replaceBody({
+  keyword: 'MY-COMMAND', arguments: [], timestamp: 1597906980, testIds: [9999]
+}));
+dreddHooks.before('specs > /monitor/group/{group_name}/tests/unlock > unlock a bunch of tests > 404', replaceBody({ testIds: [9999] }));
+dreddHooks.before('specs > /monitor/group/{group_name}/tests/lock > Lock a bunch of tests > 404', replaceBody({ testIds: [9999] }));
 dreddHooks.afterEach(finishAfterError);
