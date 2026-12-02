@@ -144,13 +144,12 @@ class WorkspaceInitializer {
       "sampledata/system-test/load-player/aspect/CY-AspectUnit-003.voud" => "Resource/CY-AspectUnit-003.voud",
       "sampledata/system-test/test-controller/widgets/mol/CY_MolWdgt-1.voud" => "Resource/CY_MolWdgt-1.voud",
       "sampledata/system-test/test-controller/widgets/per/CY_PerWdgt-1.voud" => "Resource/CY_PerWdgt-1.voud",
-      "sampledata/system-test/load-player/stars/iqb-player-stars-0.6.40.html" => "Resource/iqb-player-stars-0.6.40.html",
-      "sampledata/system-test/load-player/speed/iqb-player-speedtest-9.9.99-cypress.html" => "Resource/iqb-player-speedtest-9.9.99-cypress.html",
-      "sampledata/system-test/load-player/aspect/iqb-player-aspect-3.1.2.html" => "Resource/iqb-player-aspect-3.1.2.html",
-      "sampledata/system-test/test-controller/widgets/calc/calculator-widget-1.2.html" => "Resource/calculator-widget-1.2.html",
-      "sampledata/system-test/test-controller/widgets/mol/iqb-player-aspect-3.1.2.html" => "Resource/iqb-player-aspect-3.1.2.html",
-      "sampledata/system-test/test-controller/widgets/mol/molecule-editor-widget-1.2.html" => "Resource/molecule-editor-widget-1.2.html",
-      "sampledata/system-test/test-controller/widgets/per/periodic-system-select-widget-1.2.html" => "Resource/periodic-system-select-widget-1.2.html"
+      "sampledata/system-test/resources/iqb-player-stars-0.6.40.html" => "Resource/iqb-player-stars-0.6.40.html",
+      "sampledata/system-test/resources/iqb-player-speedtest-9.9.99-cypress.html" => "Resource/iqb-player-speedtest-9.9.99-cypress.html",
+      "sampledata/system-test/resources/iqb-player-aspect-3.1.2.html" => "Resource/iqb-player-aspect-3.1.2.html",
+      "sampledata/system-test/resources/calculator-widget-1.2.html" => "Resource/calculator-widget-1.2.html",
+      "sampledata/system-test/resources/molecule-editor-widget-1.2.html" => "Resource/molecule-editor-widget-1.2.html",
+      "sampledata/system-test/resources/periodic-system-select-widget-1.2.html" => "Resource/periodic-system-select-widget-1.2.html"
     ]
   ];
 
