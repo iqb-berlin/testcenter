@@ -1,7 +1,6 @@
 <?php
 /** @noinspection PhpUnhandledExceptionInspection */
 declare(strict_types=1);
-// TODO unit test
 
 use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
@@ -10,6 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use Slim\Routing\RouteContext;
 
+// Checks only the `group_name` of the path; a route must check test ids and the like against `groupNames` itself.
 class IsGroupMonitor {
   function __invoke(Request $request, RequestHandler $handler): ResponseInterface {
     /** @var AuthToken $authToken */
@@ -27,23 +27,20 @@ class IsGroupMonitor {
       }
     }
 
-    switch ($authToken->getMode()) {
-      default:
-        throw new HttpForbiddenException($request, "Access Denied: Not in Monitor Mode.");
-      case 'monitor-group':
-        if (isset($params['group']) and ($authToken->getGroup() !== $params['group'])) {
-          throw new HttpForbiddenException($request, "Access Denied for Group: `{$params['group']}`");
-        }
-        $groups = [$authToken->getGroup()];
-        break;
-      case 'monitor-study':
-        $sessionDao = new SessionDAO();
-        $groups = $sessionDao->getGroups($authToken->getWorkspaceId());
-        if (isset($params['group']) and !array_key_exists($params['group'], $groups)) {
-          throw new HttpForbiddenException($request, "Access Denied for Group: `{$params['group']}`");
-        }
+    $groupNames = match ($authToken->getMode()) {
+      'monitor-group' => [$authToken->getGroup()],
+      // not array_keys(): PHP turns numeric keys into integers
+      'monitor-study' => array_map(
+        static fn(Group $group): string => $group->name,
+        array_values((new SessionDAO())->getGroups($authToken->getWorkspaceId()))
+      ),
+      default => throw new HttpForbiddenException($request, 'Access Denied: Not in Monitor Mode.')
+    };
+
+    if (array_key_exists('group_name', $params) and !in_array($params['group_name'], $groupNames, true)) {
+      throw new HttpForbiddenException($request, "Access Denied for Group: `{$params['group_name']}`");
     }
 
-    return $handler->handle($request->withAttribute('groups', $groups));
+    return $handler->handle($request->withAttribute('groupNames', $groupNames));
   }
 }

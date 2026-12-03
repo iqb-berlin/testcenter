@@ -8,7 +8,8 @@ paths:
   /workspace/{ws_id}/studyresults:
     get:
       summary: get study results without admin rights
-      description: retrieves a list of unit- and booklet results for a given workspace
+      description: retrieves a list of unit- and booklet results for a given workspace. A group-monitor gets the
+        results of its own group only.
       tags:
         - study monitor results
       parameters:
@@ -23,6 +24,12 @@ paths:
           required: true
           schema:
             type: integer
+        - in: query
+          name: groups
+          description: comma-separated group names; all groups if omitted
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: OK, list of results

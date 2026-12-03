@@ -73,12 +73,33 @@ class WorkspaceController extends Controller {
 
   public static function getResults(Request $request, Response $response): Response {
     $workspaceId = (int) $request->getAttribute('ws_id');
-    $groups = $request->getParam('groups', '') === ''
-      ? []
-      : explode(',', $request->getParam('groups', ''));
-    $results = self::adminDAO()->getResultStats($workspaceId, $groups);
+    $results = self::adminDAO()->getResultStats($workspaceId, self::getRequestedGroups($request));
 
     return $response->withJson($results);
+  }
+
+  public static function getStudyResults(Request $request, Response $response): Response {
+    /** @var AuthToken $authToken */
+    $authToken = $request->getAttribute('AuthToken');
+    $workspaceId = (int) $request->getAttribute('ws_id');
+    $groups = self::getRequestedGroups($request);
+
+    if ($authToken->getMode() === 'monitor-group') {
+      if ($groups and !in_array($authToken->getGroup(), $groups, true)) {
+        return $response->withJson([]);
+      }
+      $groups = [$authToken->getGroup()];
+    }
+
+    return $response->withJson(self::adminDAO()->getResultStats($workspaceId, $groups));
+  }
+
+  /**
+   * @return string[]
+   */
+  private static function getRequestedGroups(Request $request): array {
+    $groups = $request->getParam('groups', '');
+    return $groups === '' ? [] : explode(',', $groups);
   }
 
   public static function getTests(Request $request, Response $response): Response {

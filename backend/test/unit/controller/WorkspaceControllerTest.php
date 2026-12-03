@@ -11,6 +11,12 @@ use Slim\Exception\HttpNotFoundException;
 use Slim\Factory\AppFactory;
 use Slim\Http\ServerRequest as Request;
 
+class WorkspaceControllerInjector extends WorkspaceController {
+  public static function injectAdminDAO(AdminDAO $adminDAO): void {
+    WorkspaceController::$_adminDAO = $adminDAO;
+  }
+}
+
 /**
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
@@ -471,5 +477,44 @@ final class WorkspaceControllerTest extends TestCase {
       '{"Booklet.xml":[],"Unit2.xml":{"error":["Error [5] in line 70: Extra content at the end of the document"]},"Testtakers.xml":[]}',
       $response->getBody()->getContents()
     );
+  }
+
+  /**
+   * @return string[]|null the groups read for; null if nothing was read
+   */
+  private function getStudyResultsGroups(string $mode, string $requestedGroups): ?array {
+    $groups = null;
+    $adminDAO = $this->createMock('AdminDAO');
+    $adminDAO
+      ->method('getResultStats')
+      ->willReturnCallback(static function (int $workspaceId, array $requested) use (&$groups): array {
+        $groups = $requested;
+        return [];
+      });
+    WorkspaceControllerInjector::injectAdminDAO($adminDAO);
+
+    $response = WorkspaceController::getStudyResults(
+      RequestCreator::create('GET', '/workspace/1/studyresults')
+        ->withQueryParams($requestedGroups === '' ? [] : ['groups' => $requestedGroups])
+        ->withAttribute('ws_id', 1)
+        ->withAttribute('AuthToken', new AuthToken('monitor_token', 7, 'person', 1, $mode, 'sample_group')),
+      ResponseCreator::createEmpty()
+    );
+
+    static::assertSame(200, $response->getStatusCode());
+
+    return $groups;
+  }
+
+  function test_getStudyResults_givesAStudyMonitorWhatItAsksFor(): void {
+    // no groups means all groups
+    static::assertSame([], $this->getStudyResultsGroups('monitor-study', ''));
+    static::assertSame(['other_group'], $this->getStudyResultsGroups('monitor-study', 'other_group'));
+  }
+
+  function test_getStudyResults_givesAGroupMonitorItsOwnGroupOnly(): void {
+    static::assertSame(['sample_group'], $this->getStudyResultsGroups('monitor-group', ''));
+    static::assertSame(['sample_group'], $this->getStudyResultsGroups('monitor-group', 'other_group,sample_group'));
+    static::assertNull($this->getStudyResultsGroups('monitor-group', 'other_group'));
   }
 }

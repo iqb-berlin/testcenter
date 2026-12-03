@@ -5,7 +5,6 @@ declare(strict_types=1);
 
 // TODO unit tests !
 
-use Slim\Exception\HttpBadRequestException;
 use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Http\Response;
@@ -40,7 +39,7 @@ class MonitorController extends Controller {
     /** @var AuthToken $authToken */
     $authToken = $request->getAttribute('AuthToken');
     $groupName = $request->getAttribute('group_name');
-    $groupNames = $groupName ? [$groupName] : array_keys($request->getAttribute('groups'));
+    $groupNames = $groupName ? [$groupName] : $request->getAttribute('groupNames');
 
     $sessionChangeMessages = self::adminDAO()->getTestSessions($authToken->getWorkspaceId(), $groupNames);
 
@@ -67,15 +66,9 @@ class MonitorController extends Controller {
     ]);
 
     $command = new Command(-1, $body['keyword'], (int) $body['timestamp'], ...$body['arguments']);
-    $testIds = array_values(array_unique(array_map('intval', $body['testIds'])));
+    $testIds = self::uniqueTestIds($body['testIds']);
 
-    foreach ($testIds as $testId) {
-      if (!self::adminDAO()->getTest($testId)) {
-        throw new HttpNotFoundException(
-          $request, "Test `$testId` not found. `{$command->getKeyword()}` not committed."
-        );
-      }
-    }
+    self::assertTestsAreInGroups($request, $testIds, $request->getAttribute('groupNames'));
 
     if ($testIds) {
       $command->setId(self::adminDAO()->storeCommand($personId, $testIds, $command));
@@ -91,14 +84,12 @@ class MonitorController extends Controller {
 
   public static function postUnlock(Request $request, Response $response): Response {
     $groupName = $request->getAttribute('group_name');
-    $testIds = RequestHelper::getFieldWithDefault($request, 'testIds', []);
+    $testIds = self::uniqueTestIds(RequestHelper::getFieldWithDefault($request, 'testIds', []));
+
+    self::assertTestsAreInGroups($request, $testIds, [$groupName]);
 
     foreach ($testIds as $testId) {
       $testSession = self::testDAO()->getTestSession($testId);
-
-      if ($testSession['group_name'] !== $groupName) {
-        throw new HttpBadRequestException($request, "Test `$testId` not found in group `$groupName`");
-      }
 
       $testState = self::testDAO()->unlockTest($testId);
 
@@ -120,14 +111,12 @@ class MonitorController extends Controller {
     $authToken = $request->getAttribute('AuthToken');
 
     $groupName = $request->getAttribute('group_name');
-    $testIds = RequestHelper::getFieldWithDefault($request, 'testIds', []);
+    $testIds = self::uniqueTestIds(RequestHelper::getFieldWithDefault($request, 'testIds', []));
+
+    self::assertTestsAreInGroups($request, $testIds, [$groupName]);
 
     foreach ($testIds as $testId) {
       $testSession = self::testDAO()->getTestSession($testId);
-
-      if ($testSession['group_name'] !== $groupName) {
-        throw new HttpBadRequestException($request, "Test `$testId` not found in group `$groupName`");
-      }
 
       $testState = self::testDAO()->lockTest($testId);
 
@@ -143,6 +132,36 @@ class MonitorController extends Controller {
     }
 
     return $response->withStatus(200);
+  }
+
+  /**
+   * @return int[]
+   */
+  private static function uniqueTestIds(array $testIds): array {
+    return array_values(array_unique(array_map('intval', $testIds)));
+  }
+
+  /**
+   * @param int[] $testIds
+   * @param string[] $groupNames
+   */
+  private static function assertTestsAreInGroups(Request $request, array $testIds, array $groupNames): void {
+    /** @var AuthToken $authToken */
+    $authToken = $request->getAttribute('AuthToken');
+    $affiliations = self::adminDAO()->getTestAffiliations($testIds);
+
+    foreach ($testIds as $testId) {
+      if (!array_key_exists($testId, $affiliations)) {
+        throw new HttpNotFoundException($request, "Test `{$testId}` not found.");
+      }
+
+      if (
+        $affiliations[$testId]['workspaceId'] !== $authToken->getWorkspaceId() or
+        !in_array($affiliations[$testId]['groupName'], $groupNames, true)
+      ) {
+        throw new HttpForbiddenException($request, "Access denied for test `{$testId}`.");
+      }
+    }
   }
 
   public static function getProfile(Request $request, Response $response): Response {

@@ -753,12 +753,42 @@ class AdminDAO extends DAO {
     return $commandId;
   }
 
-  // TODO use typed class instead of array
-  public function getTest(int $testId): ?array {
-    return $this->_(
-      'select tests.locked, tests.id, tests.laststate, tests.label from tests where tests.id=:id',
-      [':id' => $testId]
+  /**
+   * The group is the login's, as in getTestSessions; null if the login no longer exists.
+   *
+   * @param int[] $testIds
+   * @return array<int, array{workspaceId: int, groupName: ?string}> by test id
+   */
+  public function getTestAffiliations(array $testIds): array {
+    if (!$testIds) {
+      return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($testIds), '?'));
+    $rows = $this->_(
+      "select
+          tests.id,
+          login_sessions.workspace_id,
+          logins.group_name
+        from
+          tests
+          inner join person_sessions on person_sessions.id = tests.person_id
+          inner join login_sessions on login_sessions.id = person_sessions.login_sessions_id
+          left join logins on logins.name = login_sessions.name
+        where
+          tests.id in ({$placeholders})",
+      array_values($testIds),
+      true
     );
+
+    $affiliations = [];
+    foreach ($rows as $row) {
+      $affiliations[(int) $row['id']] = [
+        'workspaceId' => (int) $row['workspace_id'],
+        'groupName' => $row['group_name']
+      ];
+    }
+    return $affiliations;
   }
 
   public function getGroup(string $groupName): ?Group {
