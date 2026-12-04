@@ -11,7 +11,7 @@ import {
 
 // TODO: Kann experimentell zum lokalen Testen genutzt werden. Wird nicht Headless verwendet!
 
-describe('load player and check items', { testIsolation: true }, () => {
+describe.skip('load player and check items', { testIsolation: true }, () => {
   before(() => {
     cleanUp();
     resetBackendTestData();
