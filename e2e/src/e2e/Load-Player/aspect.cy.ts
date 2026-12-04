@@ -26,9 +26,12 @@ describe('load player and check items', { testIsolation: true }, () => {
         .contains('Startseite');
       cy.get('[data-cy="page-navigation-forward"]')
         .click();
-      getFromIframe('iframe.unitHost')
-        .find('#mat-radio-0-input')
-        .click()
-        .should('be.checked');
+      const frame = 'iframe.unitHost';
+      const radioId = 'mat-radio-0-input';
+      getFromIframe(frame)
+        .find(`label[for="${radioId}"]`)
+        .click({ scrollBehavior: 'center' });
+
+      getFromIframe(frame).find(`#${radioId}`).should('be.checked');
     });
 });

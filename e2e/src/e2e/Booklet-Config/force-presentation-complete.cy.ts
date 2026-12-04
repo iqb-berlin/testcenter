@@ -53,8 +53,8 @@ describe.skip('check parameter: presentation-complete', { testIsolation: true },
     loginTestTaker('Bklt_Config-6', '123');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     //wait for response complete
     cy.wait(2000);
     cy.get('[data-cy="unit-navigation-forward"]')
@@ -82,8 +82,8 @@ describe.skip('check parameter: presentation-complete', { testIsolation: true },
     loginTestTaker('Bklt_Config-6', '123');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     //wait for response complete
     cy.wait(2000);
     cy.get('[data-cy="page-navigation-forward"]')
@@ -105,8 +105,8 @@ describe.skip('check parameter: presentation-complete', { testIsolation: true },
     loginTestTaker('Bklt_Config-7', '123');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     //wait for response complete
     cy.wait(2000);
     cy.get('[data-cy="unit-navigation-forward"]')
@@ -134,8 +134,8 @@ describe.skip('check parameter: presentation-complete', { testIsolation: true },
     loginTestTaker('Bklt_Config-7', '123');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     //wait for response complete
     cy.wait(2000);
     cy.get('[data-cy="page-navigation-forward"]')
@@ -148,8 +148,8 @@ describe.skip('check parameter: presentation-complete', { testIsolation: true },
       .contains('Aufgabe2');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     //wait for response complete
     cy.wait(2000);
     cy.get('[data-cy="unit-navigation-backward"]')

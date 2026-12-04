@@ -74,6 +74,12 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - (potenziell breaking) API: Die Route `POST /clear-cache` entfällt. Sie war nicht dokumentiert und damit nicht Teil der öffentlichen Schnittstelle. Sie sollte über den Header `Clear-Site-Data` den Browser-Cache leeren, wenn nach einem Fehler oder über den Knopf „Neu laden“ die Seite neu geladen wird. Nach einem Fehler wurde sie aber nie aufgerufen, und für den Knopf fehlten im Header die vom Standard verlangten Anführungszeichen.
 - Helm: Das Chart lässt sich in jeden Namespace installieren. Bisher waren die Traefik-Ressourcen und die Redis-Adresse des File-Servers auf den Namespace `tc` festgelegt, und in einem anderen Namespace fehlten dem File-Server die Verbindung zu Redis und den Routen das Ziel.
 
+## Entwicklung und Tests
+
+- Die End-to-End-Tests verwenden Cypress 16.5.0. Lokale Läufe benötigen Node.js 22.x, 24.x oder eine Version ab 26. Das Test-Image für CI verwendet Node.js 24 und Chrome 156. Der Build nutzt die npm-Version des Basis-Images.
+- Der End-to-End-Test für den Aspect-Player wählt die Radio-Option über ihre sichtbare Beschriftung.
+- Die End-to-End-Tests scrollen Radio-Optionen im Player vor dem Klick in die Mitte des sichtbaren Bereichs. Danach suchen sie das Element erneut, um seinen Zustand zu prüfen.
+
 # 19.1.0
 
 ## Widgets

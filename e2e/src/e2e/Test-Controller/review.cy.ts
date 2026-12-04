@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   backwardsTo, cleanUp,
   convertResultsSeperatedArrays,
   deleteDownloadsFolder,
@@ -45,8 +46,8 @@ describe('run a review test, check time block dialogs', { testIsolation: false }
  it('Complete all question-elements in Aufgabe 1', () => {
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     // some time to ensure that the answer is saved
     cy.wait(1000);
   });
@@ -222,7 +223,7 @@ describe('check review comments functionality', { testIsolation: false }, () => 
   it('check the given comment in response file', () => {
     cy.get('[data-cy="logo"]')
       .click();
-    cy.intercept('GET', `${Cypress.env('urls').backend}/reviews/export`).as('waitForDownloadComment');
+    cy.intercept('GET', `${getTestUrls().backend}/reviews/export`).as('waitForDownloadComment');
     cy.get('[data-cy="review-download"]')
       .click();
     cy.wait('@waitForDownloadComment');

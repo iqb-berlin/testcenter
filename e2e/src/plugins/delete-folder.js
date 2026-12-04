@@ -1,11 +1,8 @@
 /* eslint-disable no-console */
-const fs = require('fs');
+const fs = require('node:fs');
 
 module.exports = function deleteFolder(folderName) {
   console.log('deleting folder %s', folderName);
-  if (!fs.existsSync(folderName)) {
-    return null;
-  }
-  fs.rmdirSync(folderName, { maxRetries: 10, recursive: true });
+  fs.rmSync(folderName, { recursive: true, force: true, maxRetries: 10 });
   return null;
 };

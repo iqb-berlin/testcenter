@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   convertResultsSeperatedArrays,
   deleteDownloadsFolder, disableSimplePlayersInternalDebounce,
   loginSuperAdmin,
@@ -26,7 +27,7 @@ describe('check hot-restart-mode functions', { testIsolation: true }, () => {
   it('start first session', () => {
     disableSimplePlayersInternalDebounce();
     loginTestTaker('SM-9', '203');
-    cy.intercept(new RegExp(`${Cypress.env('urls').backend}/test/\\d+/unit/CY-Unit.Sample-101/.*`)).as('waitUnitLoad');
+    cy.intercept(new RegExp(`${getTestUrls().backend}/test/\\d+/unit/CY-Unit.Sample-101/.*`)).as('waitUnitLoad');
     cy.get('[data-cy="unit-title"]')
       .contains('Aufgabe1');
     //make sure the session has been added
@@ -36,7 +37,7 @@ describe('check hot-restart-mode functions', { testIsolation: true }, () => {
   it('start a second session', () => {
     disableSimplePlayersInternalDebounce();
     loginTestTaker('SM-9', '203');
-    cy.intercept(new RegExp(`${Cypress.env('urls').backend}/test/\\d+/unit/CY-Unit.Sample-101/.*`)).as('waitUnitLoad');
+    cy.intercept(new RegExp(`${getTestUrls().backend}/test/\\d+/unit/CY-Unit.Sample-101/.*`)).as('waitUnitLoad');
     cy.get('[data-cy="unit-title"]')
       .contains('Aufgabe1');
     //make sure the session has been added
@@ -49,7 +50,7 @@ describe('check hot-restart-mode functions', { testIsolation: true }, () => {
     cy.get('[data-cy="Ergebnisse/Antworten"]')
       .click();
     selectResultGroup('Hote-Modes');
-    cy.intercept('GET', `${Cypress.env('urls').backend}/workspace/1/report/response?*`).as('waitForDownload');
+    cy.intercept('GET', `${getTestUrls().backend}/workspace/1/report/response?*`).as('waitForDownload');
     cy.get('[data-cy="download-responses"]')
       .click();
     cy.wait('@waitForDownload');
