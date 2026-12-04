@@ -101,8 +101,8 @@ describe('Block Time-Restrictions hot-modes', { testIsolation: true }, () => {
       .click();
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     cy.get('[data-cy="page-navigation-forward"]')
       .click();
     cy.wait(1000);
@@ -114,8 +114,8 @@ describe('Block Time-Restrictions hot-modes', { testIsolation: true }, () => {
       .click();
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg3"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg3"]').should('be.checked');
     // note the time before the exit block message is displayed
     readBlockTime()
       .then(leaveBlockTime => {
@@ -186,8 +186,8 @@ describe('Block Time-Restrictions hot-modes', { testIsolation: true }, () => {
       .contains('Aufgabe1');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     cy.get('[data-cy="page-navigation-forward"]')
       .click();
     cy.wait(1000);
@@ -199,8 +199,8 @@ describe('Block Time-Restrictions hot-modes', { testIsolation: true }, () => {
       .click();
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg3"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg3"]').should('be.checked');
     // note the time before the exit block message is displayed
     readBlockTime()
       .then(leaveBlockTime => {

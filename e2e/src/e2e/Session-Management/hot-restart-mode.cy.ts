@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   convertResultsSeperatedArrays,
   deleteDownloadsFolder, disableSimplePlayersInternalDebounce,
   loginSuperAdmin,
@@ -20,27 +21,31 @@ describe('check hot-restart-mode functions', { testIsolation: true }, () => {
     probeBackendApi();
   });
   beforeEach(() => {
+    cy.intercept('GET', /\/test\/\d+\/unit\/CY-Unit\.Sample-101\/alias\/CY-Unit\.Sample-101$/)
+      .as('loadUnit');
+    cy.intercept('PUT', /\/test\/\d+\/unit\/CY-Unit\.Sample-101\/response$/)
+      .as('saveResponse');
     visitLoginPage();
   });
 
   it('start first session', () => {
     disableSimplePlayersInternalDebounce();
     loginTestTaker('SM-9', '203');
-    cy.intercept(new RegExp(`${Cypress.env('urls').backend}/test/\\d+/unit/CY-Unit.Sample-101/.*`)).as('waitUnitLoad');
     cy.get('[data-cy="unit-title"]')
       .contains('Aufgabe1');
-    //make sure the session has been added
-    cy.wait(['@waitUnitLoad']);
+    cy.wait('@loadUnit').its('response.statusCode').should('eq', 200);
+    // The exported report needs the player's persisted response.
+    cy.wait('@saveResponse').its('response.statusCode').should('eq', 201);
   });
 
   it('start a second session', () => {
     disableSimplePlayersInternalDebounce();
     loginTestTaker('SM-9', '203');
-    cy.intercept(new RegExp(`${Cypress.env('urls').backend}/test/\\d+/unit/CY-Unit.Sample-101/.*`)).as('waitUnitLoad');
     cy.get('[data-cy="unit-title"]')
       .contains('Aufgabe1');
-    //make sure the session has been added
-    cy.wait(['@waitUnitLoad']);
+    cy.wait('@loadUnit').its('response.statusCode').should('eq', 200);
+    // The exported report needs the player's persisted response.
+    cy.wait('@saveResponse').its('response.statusCode').should('eq', 201);
   });
 
   it('generated response file exist in workspace with different ID/Code for each session', () => {
@@ -49,7 +54,7 @@ describe('check hot-restart-mode functions', { testIsolation: true }, () => {
     cy.get('[data-cy="Ergebnisse/Antworten"]')
       .click();
     selectResultGroup('Hote-Modes');
-    cy.intercept('GET', `${Cypress.env('urls').backend}/workspace/1/report/response?*`).as('waitForDownload');
+    cy.intercept('GET', `${getTestUrls().backend}/workspace/1/report/response?*`).as('waitForDownload');
     cy.get('[data-cy="download-responses"]')
       .click();
     cy.wait('@waitForDownload');

@@ -32,8 +32,8 @@ describe('run a demo test, check time block dialogs', { testIsolation: false }, 
       .contains('Aufgabe1');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg1"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
     // some time to ensure that the answer is saved
     cy.wait(1000);
   });
@@ -45,8 +45,8 @@ describe('run a demo test, check time block dialogs', { testIsolation: false }, 
       .contains('Aufgabe2');
     getFromIframe('iframe.unitHost')
       .find('[data-cy="TestController-radio1-Aufg2"]')
-      .click()
-      .should('be.checked');
+      .click({ scrollBehavior: 'center' });
+    getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg2"]').should('be.checked');
     // some time to ensure that the answer is saved
     cy.wait(1000);
   });

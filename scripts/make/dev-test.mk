@@ -128,6 +128,10 @@ test-system-headless:
 		down;\
 	exit $$status
 
+.PHONY: test-system-headed
+test-system-headed:
+	npm --prefix "$(TC_BASE_DIR)/e2e" run test-system-headed
+
 test-system:
 	cd $(TC_BASE_DIR) &&\
 	$(COMPOSE_DEV)\

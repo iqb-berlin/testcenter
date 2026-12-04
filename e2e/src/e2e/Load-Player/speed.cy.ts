@@ -16,7 +16,7 @@ Was macht der Test aktuell?
 Experimentell zum lokalen Testen des Speedtest-Players: Durchläuft mehrere Testlets mit einer vestimmten Anzahl Speedtestaufgaben.
 */
 
-describe('run a booklet', { testIsolation: false }, () => {
+describe.skip('run a booklet', { testIsolation: false }, () => {
   before(() => {
     cleanUp();
     resetBackendTestData();

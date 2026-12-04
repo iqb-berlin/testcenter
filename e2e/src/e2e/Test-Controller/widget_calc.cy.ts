@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   cleanUp,
   disableSimplePlayersInternalDebounce,
   forwardTo,
@@ -109,7 +110,7 @@ describe.skip('Check log files for the calculator result', { testIsolation: fals
     cy.get('[data-cy="Ergebnisse/Antworten"]')
       .click();
     selectResultGroup('Calc-Widget');
-    cy.intercept('GET', `${Cypress.env('urls').backend}/workspace/1/report/log?*`).as('waitForDownloadLogs');
+    cy.intercept('GET', `${getTestUrls().backend}/workspace/1/report/log?*`).as('waitForDownloadLogs');
     cy.get('[data-cy="download-logs"]')
       .click();
     cy.wait('@waitForDownloadLogs');

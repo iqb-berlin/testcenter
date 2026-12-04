@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   backwardsTo, cleanUp,
   deleteDownloadsFolder,
   disableSimplePlayersInternalDebounce,
@@ -74,8 +75,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
         .click();
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -84,8 +85,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
       forwardTo('Aufgabe2');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg2"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg2"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -94,8 +95,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
       forwardTo('Aufgabe3');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg3"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg3"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -206,8 +207,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
         .click();
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -216,8 +217,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
       forwardTo('Aufgabe2');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio2-Aufg2"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio2-Aufg2"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -226,8 +227,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
       forwardTo('Aufgabe3');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg3"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg3"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -301,8 +302,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
         .click();
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -311,8 +312,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
       forwardTo('Aufgabe2');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio2-Aufg2"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio2-Aufg2"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -321,8 +322,8 @@ describe('check hot-restart: complete tests with different logins', { testIsolat
       forwardTo('Aufgabe3');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg3"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg3"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -397,8 +398,8 @@ describe('Login4', { testIsolation: false }, () => {
         .click();
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -407,8 +408,8 @@ describe('Login4', { testIsolation: false }, () => {
       forwardTo('Aufgabe2');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio2-Aufg2"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio2-Aufg2"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -417,8 +418,8 @@ describe('Login4', { testIsolation: false }, () => {
       forwardTo('Aufgabe3');
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg3"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg3"]').should('be.checked');
       // some time to ensure that the answer is saved
       cy.wait(1000);
     });
@@ -464,12 +465,12 @@ describe('Login4', { testIsolation: false }, () => {
       cy.get('[data-cy="Ergebnisse/Antworten"]')
         .click();
       selectResultGroup('Hot-Restart');
-      cy.intercept('GET', `${Cypress.env('urls').backend}/workspace/1/report/response?*`).as('waitForDownloadResponse');
+      cy.intercept('GET', `${getTestUrls().backend}/workspace/1/report/response?*`).as('waitForDownloadResponse');
       cy.get('[data-cy="download-responses"]')
         .click();
       cy.wait('@waitForDownloadResponse');
       selectResultGroup('Hot-Restart');
-      cy.intercept('GET', `${Cypress.env('urls').backend}/workspace/1/report/log?*`).as('waitForDownloadLogs');
+      cy.intercept('GET', `${getTestUrls().backend}/workspace/1/report/log?*`).as('waitForDownloadLogs');
       cy.get('[data-cy="download-logs"]')
         .click();
       cy.wait('@waitForDownloadLogs');

@@ -73,6 +73,7 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - API: Die Routen für die vom Superadmin hochgeladenen Bilder (`/assets`, `/asset-assignments`, `/public/uploaded_assets/{name}`) sind in der API-Dokumentation beschrieben.
 - (potenziell breaking) API: Die Route `POST /clear-cache` entfällt. Sie war nicht dokumentiert und damit nicht Teil der öffentlichen Schnittstelle. Sie sollte über den Header `Clear-Site-Data` den Browser-Cache leeren, wenn nach einem Fehler oder über den Knopf „Neu laden“ die Seite neu geladen wird. Nach einem Fehler wurde sie aber nie aufgerufen, und für den Knopf fehlten im Header die vom Standard verlangten Anführungszeichen.
 - Helm: Das Chart lässt sich in jeden Namespace installieren. Bisher waren die Traefik-Ressourcen und die Redis-Adresse des File-Servers auf den Namespace `tc` festgelegt, und in einem anderen Namespace fehlten dem File-Server die Verbindung zu Redis und den Routen das Ziel.
+- `make test-system-headed` führt alle konfigurierten Cypress-Specs nacheinander in einem sichtbaren Chromium-Fenster gegen die laufende Entwicklungsumgebung aus. Im Verzeichnis `e2e` startet `npm run test-system-headed` denselben Testlauf.
 
 # 19.1.0
 

@@ -1,15 +1,18 @@
 import {
+  getTestUrls,
   cleanUp, clickCardButton,
-  giveTestId,
   loginMonitor,
   loginTestTaker,
   logoutFromRunningTestWithConfirmation,
   probeBackendApi,
   resetBackendTestData,
-  visitLoginPage
+  visitLoginPage,
+  waitForTestId
 } from '../utils';
 
 describe('Check monitor functions', { testIsolation: false }, () => {
+  let testId: number;
+
   before(() => {
     cleanUp();
     resetBackendTestData();
@@ -17,7 +20,9 @@ describe('Check monitor functions', { testIsolation: false }, () => {
     visitLoginPage();
     // one test needs to be started for the group monitor to gain functionality
     loginTestTaker('testtaker-a', '123');
-    giveTestId();
+    waitForTestId().then(id => {
+      testId = id;
+    });
     logoutFromRunningTestWithConfirmation();
   });
 
@@ -37,10 +42,9 @@ describe('Check monitor functions', { testIsolation: false }, () => {
   });
 
   it('button: pause', () => {
-    const testId = Cypress.env('savedTestId');
-    cy.intercept('PUT', `${Cypress.env('urls').backend}/monitor/command`, req => {
+    cy.intercept('PUT', `${getTestUrls().backend}/monitor/command`, req => {
       req.continue(res => {
-        expect(req.body.testIds).to.include(Number(testId));
+        expect(req.body.testIds).to.include(testId);
         expect(req.body.keyword).to.equal('pause');
       });
     }).as('PauseCommand');
@@ -50,10 +54,9 @@ describe('Check monitor functions', { testIsolation: false }, () => {
   });
 
   it('button: resume', () => {
-    const testId = Cypress.env('savedTestId');
-    cy.intercept('PUT', `${Cypress.env('urls').backend}/monitor/command`, req => {
+    cy.intercept('PUT', `${getTestUrls().backend}/monitor/command`, req => {
       req.continue(res => {
-        expect(req.body.testIds).to.include(Number(testId));
+        expect(req.body.testIds).to.include(testId);
         expect(req.body.keyword).to.equal('resume');
       });
     }).as('ResumeCommand');
@@ -63,12 +66,11 @@ describe('Check monitor functions', { testIsolation: false }, () => {
   });
 
   it('button: go to', () => {
-    const testId = Cypress.env('savedTestId');
     cy.get('[data-cy="gm-testlet-select"]')
       .click({ force: true });
-    cy.intercept('PUT', `${Cypress.env('urls').backend}/monitor/command`, req => {
+    cy.intercept('PUT', `${getTestUrls().backend}/monitor/command`, req => {
       req.continue(res => {
-        expect(req.body.testIds).to.include(Number(testId));
+        expect(req.body.testIds).to.include(testId);
         expect(req.body.arguments[1]).to.equal('CY-Unit.Sample-101');
         expect(req.body.keyword).to.equal('goto');
       });
@@ -82,7 +84,7 @@ describe('Check monitor functions', { testIsolation: false }, () => {
   it('button: test terminate', () => {
     cy.get('[data-cy="gm-testlet-select"]')
       .click({ force: true });
-    cy.intercept('PUT', `${Cypress.env('urls').backend}/monitor/command`, req => {
+    cy.intercept('PUT', `${getTestUrls().backend}/monitor/command`, req => {
       req.continue(res => {
         expect(req.body.arguments[0]).to.equal('lock');
         expect(req.body.keyword).to.equal('terminate');
@@ -102,10 +104,9 @@ describe('Check monitor functions', { testIsolation: false }, () => {
     clickCardButton('gm-card-0');
     // the toolbar renders before the session list arrives, so wait for a session to be there
     cy.contains('testtaker-a');
-    const testId = Cypress.env('savedTestId');
-    cy.intercept('POST', `${Cypress.env('urls').backend}/monitor/group/filter-profiles/tests/unlock`, req => {
+    cy.intercept('POST', `${getTestUrls().backend}/monitor/group/filter-profiles/tests/unlock`, req => {
       req.continue(res => {
-        expect(req.body.testIds).to.include(Number(testId));
+        expect(req.body.testIds).to.include(testId);
       });
     }).as('unlockCommand');
     cy.get('[data-cy="GM_lock_button"]')

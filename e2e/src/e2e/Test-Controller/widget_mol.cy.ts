@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   cleanUp,
   disableSimplePlayersInternalDebounce,
   loginTestTaker,
@@ -62,7 +63,7 @@ describe.skip('Check molecule results in responses', { testIsolation: false }, (
     cy.get('[data-cy="Ergebnisse/Antworten"]')
       .click();
     selectResultGroup('Mol-Widget');
-    cy.intercept('GET', `${Cypress.env('urls').backend}/workspace/1/report/response?*`).as('waitForDownloadResponses');
+    cy.intercept('GET', `${getTestUrls().backend}/workspace/1/report/response?*`).as('waitForDownloadResponses');
     cy.get('[data-cy="download-responses"]')
       .click();
     cy.wait('@waitForDownloadResponses');
