@@ -53,6 +53,10 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - Ressourcen-Pakete mit groß geschriebener Endung (z. B. `geogebra.ITCR.ZIP`) können von Units genutzt werden. Bisher scheiterte das Hochladen mit „Could not extract package“.
 - Ein Ressourcen-Paket und eine Ressource mit dem Namen des Pakets ohne Endung (`geogebra.itcr.zip` und `geogebra`) werden beim Hochladen abgelehnt, wenn das jeweils andere schon vorhanden ist. Bisher brach das Hochladen der Ressource mit einem Serverfehler ab, und ein so hochgeladenes Paket wurde gespeichert, ließ sich aber nicht nutzen.
 
+## Systemtests
+
+- Die Cypress-Tests für Hot-Return und Hot-Restart prüfen das Laden der Unit und das Speichern der Antwort getrennt, bevor sie den Antwortexport prüfen.
+
 ## Betrieb & Schnittstellen
 
 - Das Attribut `hiddenControls` am Profil der Testleitungskonsole setzt Testtakers-XSD 18.3 voraus. `GET /monitor/profile/{profile_id}` liefert unter `settings` zusätzlich `hiddenControls`. (#1468)
@@ -73,12 +77,7 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - API: Die Routen für die vom Superadmin hochgeladenen Bilder (`/assets`, `/asset-assignments`, `/public/uploaded_assets/{name}`) sind in der API-Dokumentation beschrieben.
 - (potenziell breaking) API: Die Route `POST /clear-cache` entfällt. Sie war nicht dokumentiert und damit nicht Teil der öffentlichen Schnittstelle. Sie sollte über den Header `Clear-Site-Data` den Browser-Cache leeren, wenn nach einem Fehler oder über den Knopf „Neu laden“ die Seite neu geladen wird. Nach einem Fehler wurde sie aber nie aufgerufen, und für den Knopf fehlten im Header die vom Standard verlangten Anführungszeichen.
 - Helm: Das Chart lässt sich in jeden Namespace installieren. Bisher waren die Traefik-Ressourcen und die Redis-Adresse des File-Servers auf den Namespace `tc` festgelegt, und in einem anderen Namespace fehlten dem File-Server die Verbindung zu Redis und den Routen das Ziel.
-
-## Entwicklung und Tests
-
-- Die End-to-End-Tests verwenden Cypress 16.5.0. Lokale Läufe benötigen Node.js 22.x, 24.x oder eine Version ab 26. Das Test-Image für CI verwendet Node.js 24 und Chrome 156. Der Build nutzt die npm-Version des Basis-Images.
-- Der End-to-End-Test für den Aspect-Player wählt die Radio-Option über ihre sichtbare Beschriftung.
-- Die End-to-End-Tests scrollen Radio-Optionen im Player vor dem Klick in die Mitte des sichtbaren Bereichs. Danach suchen sie das Element erneut, um seinen Zustand zu prüfen.
+- `make test-system-headed` führt alle konfigurierten Cypress-Specs nacheinander in einem sichtbaren Chromium-Fenster gegen die laufende Entwicklungsumgebung aus. Im Verzeichnis `e2e` startet `npm run test-system-headed` denselben Testlauf.
 
 # 19.1.0
 

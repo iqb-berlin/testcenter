@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Cypress tests",
   "scripts": {
-    "test-system-ui": "npx cypress open"
+    "test-system-ui": "npx cypress open",
+    "test-system-headed": "cypress run --headed --browser chromium"
   },
   "license": "MIT",
   "private": true,
