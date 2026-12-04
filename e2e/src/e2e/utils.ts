@@ -70,10 +70,12 @@ export const visitLoginPageWithProdDb = () => {
 };
 
 export const probeBackendApi = () => {
-  cy.intercept({ url: new RegExp(`${getTestUrls().backend}/(system/config|sys-check-mode)`) })
+  cy.intercept('GET', `${getTestUrls().backend}/system/config`)
     .as('waitForConfig');
   cy.visit(Cypress.config('baseUrl'));
-  cy.wait('@waitForConfig', { timeout: 30000 });
+  cy.wait('@waitForConfig', { timeout: 30000 })
+    .its('response.statusCode')
+    .should('eq', 200);
 };
 
 export const resetBackendTestData = () => {
@@ -172,13 +174,13 @@ export const logoutFromRunningTestWithConfirmation = (): Chainable => {
   const baseUrl = Cypress.config().baseUrl;
   const backendUrl = getTestUrls().backend;
 
-  cy.intercept('GET', `${backendUrl}/session`).as('waitForGetSession');
   cy.intercept('DELETE', `${backendUrl}/session`).as('waitForDeleteSession');
 
   return cy.url().then(url => {
     const isOnStarterPage = url === `${baseUrl}/#/r/starter`;
 
     if (!isOnStarterPage) {
+      cy.intercept('GET', `${backendUrl}/session`).as('waitForGetSession');
       cy.get('[data-cy="logo"]')
         .click();
       cy.get('[data-cy="dialog-title"]')
@@ -186,8 +188,8 @@ export const logoutFromRunningTestWithConfirmation = (): Chainable => {
         .should('be.visible');
       cy.get('[data-cy="dialog-confirm"]')
         .click();
+      cy.wait('@waitForGetSession');
     }
-    cy.wait('@waitForGetSession');
     cy.url().should('eq', `${baseUrl}/#/r/starter`);
     cy.contains('Übersicht').should('be.visible');
     logout();
@@ -269,8 +271,8 @@ export const openWorkspace = (workspaceName: string, workspaceNumber: number) =>
 export const loginSuperAdmin = () => {
   cy.visit(`${Cypress.config().baseUrl}/#/r/admin-login`);
   cy.wait(1); // seems to be unreliable without
-  cy.intercept({ url: `${getTestUrls().backend}/session/admin` }).as('waitForPutSession');
-  cy.intercept({ url: `${getTestUrls().backend}/session` }).as('waitForGetSession');
+  cy.intercept('PUT', `${getTestUrls().backend}/session/admin`).as('waitForPutSession');
+  cy.intercept('GET', `${getTestUrls().backend}/session`).as('waitForGetSession');
   oneStepLogin('super', 'user123');
   cy.wait(['@waitForPutSession', '@waitForGetSession']);
   cy.url().should('eq', `${Cypress.config().baseUrl}/#/r/starter`);
@@ -279,8 +281,8 @@ export const loginSuperAdmin = () => {
 
 export const loginWorkspaceAdmin = (username: string, password: string) => {
   cy.visit(`${Cypress.config().baseUrl}/#/r/admin-login`);
-  cy.intercept({ url: `${getTestUrls().backend}/session/admin` }).as('waitForPutSession');
-  cy.intercept({ url: `${getTestUrls().backend}/session` }).as('waitForGetSession');
+  cy.intercept('PUT', `${getTestUrls().backend}/session/admin`).as('waitForPutSession');
+  cy.intercept('GET', `${getTestUrls().backend}/session`).as('waitForGetSession');
   oneStepLogin(username, password);
   cy.wait(['@waitForPutSession', '@waitForGetSession']);
   cy.url().should('eq', `${Cypress.config().baseUrl}/#/r/starter`);

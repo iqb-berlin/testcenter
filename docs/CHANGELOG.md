@@ -53,10 +53,6 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 - Ressourcen-Pakete mit groß geschriebener Endung (z. B. `geogebra.ITCR.ZIP`) können von Units genutzt werden. Bisher scheiterte das Hochladen mit „Could not extract package“.
 - Ein Ressourcen-Paket und eine Ressource mit dem Namen des Pakets ohne Endung (`geogebra.itcr.zip` und `geogebra`) werden beim Hochladen abgelehnt, wenn das jeweils andere schon vorhanden ist. Bisher brach das Hochladen der Ressource mit einem Serverfehler ab, und ein so hochgeladenes Paket wurde gespeichert, ließ sich aber nicht nutzen.
 
-## Systemtests
-
-- Die Cypress-Tests für Hot-Return und Hot-Restart prüfen das Laden der Unit und das Speichern der Antwort getrennt, bevor sie den Antwortexport prüfen.
-
 ## Betrieb & Schnittstellen
 
 - Das Attribut `hiddenControls` am Profil der Testleitungskonsole setzt Testtakers-XSD 18.3 voraus. `GET /monitor/profile/{profile_id}` liefert unter `settings` zusätzlich `hiddenControls`. (#1468)
