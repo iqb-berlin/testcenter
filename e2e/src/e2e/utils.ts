@@ -1,10 +1,11 @@
 import Chainable = Cypress.Chainable;
 
+export const getTestUrls = () => Cypress.expose('urls') as { backend: string; fileServer: string };
+
 export const cleanUp = (): Chainable => {
   cy.clearCookies();
   cy.clearLocalStorage();
   cy.clearAllSessionStorage();
-  Cypress.env('alias_storage', {});
   return cy.visit('about:blank');
 };
 
@@ -38,9 +39,12 @@ export const sendMonitorCommand = ({
   return response;
 });
 
-export const giveTestId = (): Chainable => cy.wait('@testId').then(interception => {
-  const testId = interception.response?.body;
-  Cypress.env('savedTestId', testId);
+export const waitForTestId = (): Chainable<number> => cy.wait<unknown, string>('@testId').then(({ response }) => {
+  const testId = Number(response?.body);
+  if (!Number.isSafeInteger(testId) || testId <= 0) {
+    throw new Error('PUT /test did not return a valid test ID');
+  }
+  return testId;
 });
 
 export const deleteDownloadsFolder = () => {
@@ -66,16 +70,18 @@ export const visitLoginPageWithProdDb = () => {
 };
 
 export const probeBackendApi = () => {
-  cy.intercept({ url: new RegExp(`${Cypress.env('urls').backend}/(system/config|sys-check-mode)`) })
+  cy.intercept('GET', `${getTestUrls().backend}/system/config`)
     .as('waitForConfig');
   cy.visit(Cypress.config('baseUrl'));
-  cy.wait('@waitForConfig', { timeout: 30000 });
+  cy.wait('@waitForConfig', { timeout: 30000 })
+    .its('response.statusCode')
+    .should('eq', 200);
 };
 
 export const resetBackendTestData = () => {
   cy.log('🔄 Setze Backend-Daten zurück');
   cy.request({
-    url: `${Cypress.env('urls').backend}/version`,
+    url: `${getTestUrls().backend}/version`,
     headers: { TestMode: 'prepare-integration' }
   })
     .its('status')
@@ -83,7 +89,7 @@ export const resetBackendTestData = () => {
     .then(() => cy.log('✅ Version-Endpoint erfolgreich'));
 
   cy.request({
-    url: `${Cypress.env('urls').backend}/flush-broadcasting-service`,
+    url: `${getTestUrls().backend}/flush-broadcasting-service`,
     headers: { TestMode: 'integration' }
   })
     .its('status')
@@ -100,7 +106,7 @@ export const modifyPlayer = (rules: { replace: string | RegExp, with: string }[]
   cy.intercept(
     {
       url: new RegExp(
-        `${Cypress.env('urls').fileServer}/file/static:group:[^\\/]+/ws_1/Resource/verona-player-simple-6.0.html`
+        `${getTestUrls().fileServer}/file/static:group:[^\\/]+/ws_1/Resource/verona-player-simple-6.0.html`
       )
     },
     req => {
@@ -116,14 +122,18 @@ export const modifyPlayer = (rules: { replace: string | RegExp, with: string }[]
 };
 
 export const oneStepLogin = (username: string, password = '') => {
-  cy.get('[formcontrolname="name"]')
-    .should('be.visible')
-    .clear()
+  const nameInput = '[formcontrolname="name"]';
+  const passwordInput = '[formcontrolname="pw"]';
+
+  cy.get(nameInput)
+    .clear();
+  cy.get(nameInput)
     .type(username);
   if (password) {
-    cy.get('[formcontrolname="pw"]')
+    cy.get(passwordInput)
       .should('be.visible')
-      .clear()
+      .and('be.enabled')
+      .and('have.value', '')
       .type(password);
   }
   cy.get('[data-cy="login-admin"]')
@@ -162,15 +172,15 @@ export const logoutAdmin = () => cy.url()
 
 export const logoutFromRunningTestWithConfirmation = (): Chainable => {
   const baseUrl = Cypress.config().baseUrl;
-  const backendUrl = Cypress.env('urls').backend;
+  const backendUrl = getTestUrls().backend;
 
-  cy.intercept('GET', `${backendUrl}/session`).as('waitForGetSession');
   cy.intercept('DELETE', `${backendUrl}/session`).as('waitForDeleteSession');
 
   return cy.url().then(url => {
     const isOnStarterPage = url === `${baseUrl}/#/r/starter`;
 
     if (!isOnStarterPage) {
+      cy.intercept('GET', `${backendUrl}/session`).as('waitForGetSession');
       cy.get('[data-cy="logo"]')
         .click();
       cy.get('[data-cy="dialog-title"]')
@@ -178,8 +188,8 @@ export const logoutFromRunningTestWithConfirmation = (): Chainable => {
         .should('be.visible');
       cy.get('[data-cy="dialog-confirm"]')
         .click();
+      cy.wait('@waitForGetSession');
     }
-    cy.wait('@waitForGetSession');
     cy.url().should('eq', `${baseUrl}/#/r/starter`);
     cy.contains('Übersicht').should('be.visible');
     logout();
@@ -190,7 +200,7 @@ export const logoutFromRunningTestWithConfirmation = (): Chainable => {
 
 export const logoutFromTestNoConfirmation = (): Chainable => {
   const baseUrl = Cypress.config().baseUrl;
-  const backendUrl = Cypress.env('urls').backend;
+  const backendUrl = getTestUrls().backend;
 
   cy.intercept('DELETE', `${backendUrl}/session`).as('waitForDeleteSession');
 
@@ -261,8 +271,8 @@ export const openWorkspace = (workspaceName: string, workspaceNumber: number) =>
 export const loginSuperAdmin = () => {
   cy.visit(`${Cypress.config().baseUrl}/#/r/admin-login`);
   cy.wait(1); // seems to be unreliable without
-  cy.intercept({ url: `${Cypress.env('urls').backend}/session/admin` }).as('waitForPutSession');
-  cy.intercept({ url: `${Cypress.env('urls').backend}/session` }).as('waitForGetSession');
+  cy.intercept('PUT', `${getTestUrls().backend}/session/admin`).as('waitForPutSession');
+  cy.intercept('GET', `${getTestUrls().backend}/session`).as('waitForGetSession');
   oneStepLogin('super', 'user123');
   cy.wait(['@waitForPutSession', '@waitForGetSession']);
   cy.url().should('eq', `${Cypress.config().baseUrl}/#/r/starter`);
@@ -271,8 +281,8 @@ export const loginSuperAdmin = () => {
 
 export const loginWorkspaceAdmin = (username: string, password: string) => {
   cy.visit(`${Cypress.config().baseUrl}/#/r/admin-login`);
-  cy.intercept({ url: `${Cypress.env('urls').backend}/session/admin` }).as('waitForPutSession');
-  cy.intercept({ url: `${Cypress.env('urls').backend}/session` }).as('waitForGetSession');
+  cy.intercept('PUT', `${getTestUrls().backend}/session/admin`).as('waitForPutSession');
+  cy.intercept('GET', `${getTestUrls().backend}/session`).as('waitForGetSession');
   oneStepLogin(username, password);
   cy.wait(['@waitForPutSession', '@waitForGetSession']);
   cy.url().should('eq', `${Cypress.config().baseUrl}/#/r/starter`);
@@ -280,8 +290,8 @@ export const loginWorkspaceAdmin = (username: string, password: string) => {
 
 export const loginTestTaker =
   (name: string, password: string): void => {
-    cy.intercept('PUT', `${Cypress.env('urls').backend}/test`).as('testId');
-    cy.intercept(new RegExp(`${Cypress.env('urls').backend}/test/\\d+/commands`)).as('commands');
+    cy.intercept('PUT', `${getTestUrls().backend}/test`).as('testId');
+    cy.intercept(new RegExp(`${getTestUrls().backend}/test/\\d+/commands`)).as('commands');
     twoStepLogin(name, password);
     cy.wait(['@commands']);
   };
@@ -315,7 +325,7 @@ export const addWorkspaceAdmin = (username: string, password: string) => {
   cy.get('[formcontrolname="pw"]')
     .clear()
     .type(password);
-  cy.intercept('PUT', `${Cypress.env('urls').backend}/user`).as('waitForNewUser');
+  cy.intercept('PUT', `${getTestUrls().backend}/user`).as('waitForNewUser');
   cy.get('[type="submit"]')
     .click();
   cy.wait('@waitForNewUser');
@@ -372,7 +382,7 @@ export const deleteTesttakersFiles = (workspace: number) => {
 };
 
 export const useTestDBSetDate = (timestamp: string) => {
-  cy.intercept(new RegExp(`${Cypress.env('urls').backend}/.*`), req => {
+  cy.intercept(new RegExp(`${getTestUrls().backend}/.*`), req => {
     req.headers.TestClock = timestamp;
     req.headers.TestMode = 'integration';
   }).as('testClock');

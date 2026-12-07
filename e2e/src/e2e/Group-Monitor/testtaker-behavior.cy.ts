@@ -1,15 +1,18 @@
 import {
+  getTestUrls,
   cleanUp,
-  giveTestId,
   loginMonitor,
   loginTestTaker,
   probeBackendApi,
   resetBackendTestData,
   visitLoginPage,
-  sendMonitorCommand, logout
+  sendMonitorCommand, logout,
+  waitForTestId
 } from '../utils';
 
 describe('Check testtaker behavior', { testIsolation: false }, () => {
+  let testId: number;
+
   before(() => {
     cleanUp();
     resetBackendTestData();
@@ -21,16 +24,17 @@ describe('Check testtaker behavior', { testIsolation: false }, () => {
   it('testtaker login', () => {
     visitLoginPage();
     loginTestTaker('testtaker-a', '123');
-    giveTestId();
+    waitForTestId().then(id => {
+      testId = id;
+    });
     cy.get('[data-cy="unit-title"]')
       .contains('Startseite');
   });
 
   it('pause', () => {
-    const testId = Cypress.env('savedTestId');
     sendMonitorCommand({
       method: 'PUT',
-      url: `${Cypress.env('urls').backend}/monitor/command`,
+      url: `${getTestUrls().backend}/monitor/command`,
       expectedStatus: 201,
       keyword: 'pause',
       args: [],
@@ -40,10 +44,9 @@ describe('Check testtaker behavior', { testIsolation: false }, () => {
   });
 
   it('resume', () => {
-    const testId = Cypress.env('savedTestId');
     sendMonitorCommand({
       method: 'PUT',
-      url: `${Cypress.env('urls').backend}/monitor/command`,
+      url: `${getTestUrls().backend}/monitor/command`,
       expectedStatus: 201,
       keyword: 'resume',
       args: [],
@@ -54,10 +57,9 @@ describe('Check testtaker behavior', { testIsolation: false }, () => {
   });
 
   it('go to', () => {
-    const testId = Cypress.env('savedTestId');
     sendMonitorCommand({
       method: 'PUT',
-      url: `${Cypress.env('urls').backend}/monitor/command`,
+      url: `${getTestUrls().backend}/monitor/command`,
       expectedStatus: 201,
       keyword: 'goto',
       args: ["id","CY-Unit.Sample-102",""],
@@ -68,10 +70,9 @@ describe('Check testtaker behavior', { testIsolation: false }, () => {
   });
 
   it('terminate', () => {
-    const testId = Cypress.env('savedTestId');
     sendMonitorCommand({
       method: 'PUT',
-      url: `${Cypress.env('urls').backend}/monitor/command`,
+      url: `${getTestUrls().backend}/monitor/command`,
       expectedStatus: 201,
       keyword: 'terminate',
       args: ["lock"],
@@ -82,10 +83,9 @@ describe('Check testtaker behavior', { testIsolation: false }, () => {
   });
 
   it('unlock', () => {
-    const testId = Cypress.env('savedTestId');
     sendMonitorCommand({
       method: 'POST',
-      url: `${Cypress.env('urls').backend}/monitor/group/filter-profiles/tests/unlock`,
+      url: `${getTestUrls().backend}/monitor/group/filter-profiles/tests/unlock`,
       expectedStatus: 200,
       keyword: '',
       args: [],

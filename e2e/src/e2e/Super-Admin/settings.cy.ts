@@ -1,4 +1,5 @@
 import {
+  getTestUrls,
   clickSuperadminSettings,
   loginSuperAdmin,
   logout,
@@ -51,7 +52,7 @@ describe('Settings (setting-tab)', () => {
     cy.get('[data-cy="logo"]')
       .click();
     // the intercept is necessary as logout leads to reloading leads to losing ?testMode=true
-    cy.intercept(`${Cypress.env('urls').backend}/**`, request => {
+    cy.intercept(`${getTestUrls().backend}/**`, request => {
       request.headers.TestMode = 'integration';
     });
     logout();

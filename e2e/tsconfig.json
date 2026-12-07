@@ -14,8 +14,7 @@
     "sourceMap" : false,
     "target" : "es2015",
     "types" : [
-      "cypress",
-      "node"
+      "cypress"
     ],
     "lib" : [
       "es2017",

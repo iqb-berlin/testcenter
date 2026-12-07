@@ -24,7 +24,7 @@ module.exports = defineConfig({
   responseTimeout: 60000,
   e2e: {
     baseUrl: urls.frontend,
-    env: {
+    expose: {
       urls
     },
     specPattern: 'src/e2e/**/*.cy.{js,jsx,ts,tsx}',

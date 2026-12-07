@@ -1,10 +1,7 @@
 ARG REGISTRY_PATH=""
-FROM ${REGISTRY_PATH}cypress/browsers:node-22.16.0-chrome-137.0.7151.119-1-ff-139.0.4-edge-137.0.3296.62-1
+FROM ${REGISTRY_PATH}cypress/browsers:node-24.22.1-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1
 WORKDIR /usr/src/testcenter/e2e
 
-RUN npm --version
-RUN --mount=type=cache,target=~/.npm \
-    npm install -g --no-fund npm
 RUN npm --version
 
 # by setting CI environment variable we switch the Cypress install messages

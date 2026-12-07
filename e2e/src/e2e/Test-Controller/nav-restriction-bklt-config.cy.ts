@@ -122,8 +122,8 @@ describe('check response & presentation from booklet-config', { testIsolation: f
         .contains('Aufgabe1')
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       gotoUnitFromMenu('Aufgabe2');
@@ -141,8 +141,8 @@ describe('check response & presentation from booklet-config', { testIsolation: f
         .contains('Aufgabe1')
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="logo"]')
@@ -161,8 +161,8 @@ describe('check response & presentation from booklet-config', { testIsolation: f
         .contains('Aufgabe1')
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="unit-navigation-forward"]')
@@ -212,8 +212,8 @@ describe('check response & presentation from booklet-config', { testIsolation: f
         .click();
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="unit-navigation-forward"]')
@@ -295,8 +295,8 @@ describe('check response & presentation from booklet-config', { testIsolation: f
         .contains('Aufgabe1')
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="unit-navigation-forward"]')

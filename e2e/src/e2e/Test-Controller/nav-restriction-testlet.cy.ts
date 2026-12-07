@@ -112,8 +112,8 @@ describe('check DenyNavigationOnIncomplete: response & presentation', { testIsol
         .contains('Aufgabe1')
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="unit-navigation-forward"]')
@@ -161,8 +161,8 @@ describe('check DenyNavigationOnIncomplete: response & presentation', { testIsol
         .click();
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="unit-navigation-forward"]')
@@ -268,8 +268,8 @@ describe('check DenyNavigationOnIncomplete: response & presentation', { testIsol
         .contains('Aufgabe1')
       getFromIframe('iframe.unitHost')
         .find('[data-cy="TestController-radio1-Aufg1"]')
-        .click()
-        .should('be.checked');
+        .click({ scrollBehavior: 'center' });
+      getFromIframe('iframe.unitHost').find('[data-cy="TestController-radio1-Aufg1"]').should('be.checked');
       //wait for response complete
       cy.wait(1000);
       cy.get('[data-cy="unit-navigation-forward"]')

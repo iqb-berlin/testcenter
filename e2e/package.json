@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "description": "Cypress tests",
   "scripts": {
-    "test-system-ui": "npx cypress open"
+    "test-system-ui": "npx cypress open",
+    "test-system-headed": "cypress run --headed --browser chromium"
   },
   "license": "MIT",
   "private": true,
   "devDependencies": {
-    "cypress": "^13.16.0",
+    "cypress": "^16.5.0",
     "cypress-iframe": "^1.0.1",
     "cypress-log-to-output": "^1.1.2",
     "follow-redirects": "^1.15.2",
