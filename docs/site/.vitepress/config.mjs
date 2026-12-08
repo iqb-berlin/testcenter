@@ -10,6 +10,7 @@ export default defineConfig({
   base: prefix ? `${root}${prefix}/` : root,
   title: 'Testcenter Documentation',
   description: 'IQB-Testcenter',
+  ignoreDeadLinks: 'localhostLinks',
   srcExclude: ['generated/**'],
   themeConfig: {
     docsRoot: root,
