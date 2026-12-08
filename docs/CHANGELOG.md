@@ -47,6 +47,7 @@ Die Testleitungskonsole zeigt den Bearbeitungsstand der Teilnehmenden und steuer
 
 ## Fehlerbehebungen
 
+- Bei einer Helm-Installation mit S3 lädt der Teststart wieder Player und Aufgaben. Bisher lieferte der File-Server dafür HTTP 404. (#1720)
 - Wer ohne Neuladen der Seite zu einem anderen Login wechselt, etwa über einen Direkt-Link wie `…/#/login-name`, sieht dessen Theme und die ihm zugewiesenen Bilder. Bisher blieben Theme und Bilder des vorherigen Logins bis zum Neuladen erhalten. Logins ohne eigenes Theme erhalten das in den Systemeinstellungen gewählte. (#1677)
 - Scheitert schon das Laden eines Tests, erscheint eine Fehlermeldung, etwa wenn die Adresse eines Tests aufgerufen wird, der zu einer früheren Anmeldung gehört. Ist die Sitzung ungültig, führt das Schließen der Meldung zur Anmeldung. Bisher blieb die Seite ohne Meldung halb aufgebaut.
 - Es erscheint höchstens ein Fehlerdialog. Bisher öffnete außerhalb eines Tests jeder weitere Fehler einen weiteren Dialog. (#1700)

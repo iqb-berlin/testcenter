@@ -53,8 +53,7 @@ if workspaceAllowed ~= wsRequested then
   return ngx.exit(ngx.status)
 end
 
--- everything OK: serve file from cache of fs
+-- Keep the local file path separate from the request URI used by the S3 proxy.
 
 local filePath = '/ws_' .. wsRequested .. '/Resource/' .. fileName
 ngx.var.file_path = filePath
-ngx.req.set_uri(filePath)
