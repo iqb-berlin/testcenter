@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-declare TESTCENTER_CHART_VERSION="3.1.0"
+declare TESTCENTER_CHART_VERSION="3.2.0"
 declare TRAEFIK_VERSION="v3.6.0"
 declare TRAEFIK_CHART_VERSION="37.3.0"
 declare TRAEFIK_CRDS_CHART_VERSION="1.12.0"
