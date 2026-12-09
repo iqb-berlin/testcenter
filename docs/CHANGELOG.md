@@ -1,5 +1,8 @@
 # next
 
+## Neue Features
+- In der Übersicht filtert das Suchfeld „Einträge suchen“ die Einträge aller Abschnitte während der Eingabe. Wenn Sie das Suchfeld leeren, zeigt die Übersicht wieder alle Einträge an.
+
 ## Betrieb & Schnittstellen
 
 - Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
