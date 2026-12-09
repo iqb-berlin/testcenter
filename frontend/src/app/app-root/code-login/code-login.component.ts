@@ -37,7 +37,7 @@ import { BruteForceProtectionService } from '@app/brute-force-protection.service
         }
       </tc-code-input>
     </div>
-    <div class="illustration" [class.hidden]="inputType === 'keypad-symbols-alt'">
+    <div class="illustration" role="region" [class.hidden]="inputType === 'keypad-symbols-alt'">
       @if (illustrationImageSrc){
         <img [src]="illustrationImageSrc" alt="Code input illustration">
       } @else {
