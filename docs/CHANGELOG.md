@@ -1,5 +1,9 @@
 # next
 
+## Fehlerbehebungen
+
+- Die Sprechblase für falsche Codes hat einen durchgehend weißen Hintergrund und einen 3 px breiten Rand. (#1547)
+
 ## Neue Features
 - In der Übersicht filtert das Suchfeld „Einträge suchen“ die Einträge aller Abschnitte während der Eingabe. Wenn Sie das Suchfeld leeren, zeigt die Übersicht wieder alle Einträge an.
 - Der Custom-Text `login_starterSearchPlaceholder` ändert den Platzhalter und die Beschriftung für Screenreader. `login_starterSearchNoResults` ändert die Meldung bei einer Suche ohne Treffer.
