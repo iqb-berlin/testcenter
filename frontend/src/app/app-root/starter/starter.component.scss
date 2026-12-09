@@ -39,6 +39,12 @@
   gap: 24px;
 }
 
+.starter-search {
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
 .scroll-button {
   position: sticky;
   bottom: 24px;

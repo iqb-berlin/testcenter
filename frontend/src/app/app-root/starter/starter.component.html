@@ -13,9 +13,27 @@
 
 
 @if (!isLoadingClaims) {
+  @let isFiltering = !!searchQuery.trim();
+  @let visibleWorkspaces = filterEntries(workspaces);
+  @let visibleStudies = filterEntries(claims.studyMonitor);
+  @let visibleGroups = filterEntries(claims.testGroupMonitor, 'subLabel');
+  @let visibleBooklets = showBooklets ? filterEntries(availableBooklets) : [];
+  @let visibleAttachmentManagers = filterEntries(claims.attachmentManager);
+  @let visibleSysChecks = filterEntries(claims.sysCheck, 'description');
   <div class="cards">
+    @if (showSearch) {
+      <input #searchInput class="starter-search" aria-label="Einträge suchen"
+             type="search" placeholder="Einträge suchen"
+             (input)="searchQuery = searchInput.value">
+      @if (!visibleWorkspaces.length && !visibleStudies.length && !visibleGroups.length &&
+           !visibleBooklets.length && !visibleAttachmentManagers.length &&
+           !visibleSysChecks.length) {
+        <p role="status">Keine passenden Einträge gefunden.</p>
+      }
+    }
+
     @if (claims.workspaceAdmin) {
-      @for (workspace of workspaces; track workspace.id; let i = $index) {
+      @for (workspace of visibleWorkspaces; track workspace.id; let i = $index) {
         <tc-test-card [name]="workspace.label"
                       [index]="i"
                       [attr.data-cy]="'workspace-card-' + workspace.label"
@@ -26,9 +44,9 @@
       }
     }
 
-    @if (claims.studyMonitor) {
+    @if (claims.studyMonitor && (visibleStudies.length || !isFiltering)) {
       <h3>Gesamte Studie überwachen</h3>
-      @for (studyMonitor of claims.studyMonitor; track studyMonitor.id) {
+      @for (studyMonitor of visibleStudies; track studyMonitor.id) {
         <tc-test-card [name]="studyMonitor.label" [buttonLabel]="'Studien-Monitor Starten'"
                       (select)="buttonGotoStudyMonitor(studyMonitor)">
         </tc-test-card>
@@ -36,7 +54,7 @@
     }
 
     <ng-template #testCardList>
-      @for (booklet of availableBooklets; track booklet.name; let i = $index) {
+      @for (booklet of visibleBooklets; track booklet.name; let i = $index) {
         <tc-test-card [name]="booklet.name"
                       [index]="i"
                       [mode]="booklet.mode"
@@ -46,8 +64,10 @@
     </ng-template>
 
     @if (claims.testGroupMonitor) {
-      <h3>Testgruppen-Überwachung</h3>
-      @for (groupMonitor of claims.testGroupMonitor; track groupMonitor.id; let i = $index) {
+      @if (visibleGroups.length || claims.testGroupMonitor.length === 0) {
+        <h3>Testgruppen-Überwachung</h3>
+      }
+      @for (groupMonitor of visibleGroups; track groupMonitor.id; let i = $index) {
         <tc-test-card [name]="groupMonitor.label"
                       [subLabel]="groupMonitor.flags.subLabel"
                       [buttonLabel]="'Gruppen-Monitor Starten'"
@@ -61,9 +81,9 @@
                   text="Sie sind angemeldet. Aktuell sind keine Testgruppen zur Überwachung für Sie freigegeben.">
         </tc-alert>
       }
-      @if (claims.test && monitorBookletVisibility !== 'hidden') {
+      @if (claims.test && showBooklets && (visibleBooklets.length || !isFiltering)) {
         <mat-accordion>
-          <mat-expansion-panel [expanded]="monitorBookletVisibility !== 'collapsed'">
+          <mat-expansion-panel [expanded]="isFiltering || monitorBookletVisibility !== 'collapsed'">
             <mat-expansion-panel-header>
               <mat-panel-title>
                 {{ 'Testhefte anzeigen' | customtext : 'gm_show_test' | async }}
@@ -75,9 +95,9 @@
       }
     }
 
-    @if (claims.attachmentManager && claims.attachmentManager.length) {
+    @if (visibleAttachmentManagers.length) {
       <h4>Aufgaben-Anhänge Verwalten</h4>
-      <button *ngFor="let accessObject of claims.attachmentManager"
+      <button *ngFor="let accessObject of visibleAttachmentManagers"
               mat-raised-button class="starter" (click)="buttonGotoAttachmentManager(accessObject)">
         <div class="starter-title">{{accessObject.label}}</div>
         <div>Anhänge Verwalten</div>
@@ -88,9 +108,9 @@
       <ng-container [ngTemplateOutlet]="testCardList"></ng-container>
     }
 
-    @if (claims.sysCheck) {
+    @if (claims.sysCheck && (visibleSysChecks.length || !isFiltering)) {
       <h4>Systemcheck</h4>
-      <button *ngFor="let sc of claims.sysCheck" mat-raised-button class="starter"
+      <button *ngFor="let sc of visibleSysChecks" mat-raised-button class="starter"
               [attr.data-cy]="'syscheck-' + sc.id" [routerLink]="['/check', sc.workspaceId, sc.id]">
         <div>{{sc.label}}</div>
         <div>{{sc.description}}</div>
