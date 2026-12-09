@@ -3,6 +3,7 @@
 ## Fehlerbehebungen
 
 - Die Sprechblase für falsche Codes hat einen durchgehend weißen Hintergrund und einen 3 px breiten Rand. (#1547)
+- Die StarS-Codeeingabe zentriert die Symbole in den Tasten und in den Feldern für den eingegebenen Code. (#1494)
 
 ## Neue Features
 - In der Übersicht filtert das Suchfeld „Einträge suchen“ die Einträge aller Abschnitte während der Eingabe. Wenn Sie das Suchfeld leeren, zeigt die Übersicht wieder alle Einträge an.
