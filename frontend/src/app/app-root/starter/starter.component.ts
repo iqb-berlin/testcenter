@@ -11,7 +11,7 @@ import {
   PasswordChangeService
 } from '@shared/shared.module';
 import { BackendService } from '@app/backend.service';
-import { AccessObject, AuthAccessType } from '@app/app.interfaces';
+import { AccessObject, AuthAccessType, AuthData } from '@app/app.interfaces';
 import { FileService } from '@shared/services/file.service';
 import { MessageService } from '@shared/services/message.service';
 import { HeaderService } from '@shared/services/header.service';
@@ -63,6 +63,37 @@ export class StarterComponent implements OnInit, AfterViewInit, OnDestroy {
   showScrollButton = false;
   protected companionImageSrc?: string;
   isLoadingClaims = true;
+  searchQuery = '';
+  private loginMode: AuthData['loginMode'];
+
+  get showBooklets(): boolean {
+    return !this.claims.testGroupMonitor || this.monitorBookletVisibility !== 'hidden';
+  }
+
+  get showSearch(): boolean {
+    if (this.loginMode === 'run-hot-restart' || this.loginMode === 'run-hot-return') {
+      return false;
+    }
+
+    return !!(this.workspaces.length || this.claims.studyMonitor?.length ||
+      this.claims.testGroupMonitor?.length || this.claims.attachmentManager?.length ||
+      this.claims.sysCheck?.length || (this.showBooklets && this.availableBooklets?.length));
+  }
+
+  filterEntries<T extends AccessObject | { claim: AccessObject }>(
+    entries: T[] | undefined,
+    detail?: 'subLabel' | 'description'
+  ): T[] {
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!entries || !query) return entries ?? [];
+
+    return entries.filter(entry => {
+      const { label, flags, description } = 'claim' in entry ? entry.claim : entry;
+      const extraText = detail === 'subLabel' ? flags.subLabel : description;
+      return label.toLowerCase().includes(query) ||
+        (!!detail && (extraText ?? '').toLowerCase().includes(query));
+    });
+  }
 
   constructor(private router: Router, private bs: BackendService, public cts: CustomtextService,
               public mds: MainDataService, public ds: SysCheckDataService,
@@ -80,6 +111,7 @@ export class StarterComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
       this.claims = authData.claims;
+      this.loginMode = authData.loginMode;
       this.isLoadingClaims = false;
       this.mds.setAuthData(authData);
 
