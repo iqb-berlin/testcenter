@@ -18,6 +18,7 @@ class AccessSet extends DataCollectionTypeSafe {
   protected object $claims;
   protected ?string $groupToken;
   protected array $viewSettings;
+  protected ?string $loginMode;
 
   public function __construct(
     string $token,
@@ -30,6 +31,7 @@ class AccessSet extends DataCollectionTypeSafe {
     ?int $id = null,
     ?bool $pwSetByAdmin = null,
     ?array $viewSettings = [],
+    ?string $loginMode = null,
   ) {
     $this->token = $token;
     $this->displayName = $displayName;
@@ -44,6 +46,7 @@ class AccessSet extends DataCollectionTypeSafe {
     $this->id = $id ?? null;
     $this->pwSetByAdmin = $pwSetByAdmin;
     $this->viewSettings = $viewSettings;
+    $this->loginMode = $loginMode;
   }
 
   static function createFromPersonSession(
@@ -71,7 +74,8 @@ class AccessSet extends DataCollectionTypeSafe {
       null,
       null,
       null,
-      $login->getViewSettings()
+      $login->getViewSettings(),
+      $login->getMode()
     );
 
     $accessSet->groupToken = $loginWithPerson->getLoginSession()->getGroupToken();
@@ -152,6 +156,7 @@ class AccessSet extends DataCollectionTypeSafe {
       null,
       null,
       $loginSession->getLogin()->getViewSettings(),
+      $loginSession->getLogin()->getMode(),
     );
   }
 

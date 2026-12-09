@@ -32,6 +32,7 @@ export interface AuthData {
   token: string;
   displayName: string;
   loginName: string;
+  loginMode?: string | null;
   groupLabel: string;
   id?: number;
   pwSetByAdmin?: boolean;
