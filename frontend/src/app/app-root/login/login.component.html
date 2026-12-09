@@ -32,7 +32,7 @@
     @else {
       <form [formGroup]="loginForm" (ngSubmit)="passwordInput()">
         <div class="password-headline">
-          <button matIconButton type="reset" (click)="username = null;">
+          <button matIconButton type="reset" aria-label="zurück zum Anmeldenamen" (click)="username = null;">
             <mat-icon svgIcon="chevron_left"></mat-icon>
           </button>
           <h2>Kennwort eingeben</h2>
