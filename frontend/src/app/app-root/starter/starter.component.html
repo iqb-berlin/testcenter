@@ -22,13 +22,16 @@
   @let visibleSysChecks = filterEntries(claims.sysCheck, 'description');
   <div class="cards">
     @if (showSearch) {
-      <input #searchInput class="starter-search" aria-label="Einträge suchen"
-             type="search" placeholder="Einträge suchen"
+      @let searchLabel = 'Einträge suchen' | customtext:'login_starterSearchPlaceholder' | async;
+      <input #searchInput class="starter-search" [attr.aria-label]="searchLabel"
+             type="search" [placeholder]="searchLabel ?? ''"
              (input)="searchQuery = searchInput.value">
       @if (!visibleWorkspaces.length && !visibleStudies.length && !visibleGroups.length &&
            !visibleBooklets.length && !visibleAttachmentManagers.length &&
            !visibleSysChecks.length) {
-        <p role="status">Keine passenden Einträge gefunden.</p>
+        <p role="status">
+          {{ 'Keine passenden Einträge gefunden.' | customtext:'login_starterSearchNoResults' | async }}
+        </p>
       }
     }
 
