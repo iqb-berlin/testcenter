@@ -27,6 +27,14 @@
     "label" : "Aufforderung unter der Begrüßung auf der Starter-Seite",
     "defaultvalue" : "Komm, wir legen los. Wähle einen Teil aus."
   },
+  "login_starterSearchPlaceholder" : {
+    "label" : "Suchfeld in der Übersicht: Platzhalter und Beschriftung für Screenreader",
+    "defaultvalue" : "Einträge suchen"
+  },
+  "login_starterSearchNoResults" : {
+    "label" : "Meldung bei einer Suche ohne Treffer in der Übersicht",
+    "defaultvalue" : "Keine passenden Einträge gefunden."
+  },
   "login_logoutDialogTitle" : {
     "label" : "Titel der Dialogbox zum Abmelden",
     "defaultvalue" : "Sicher, dass du dich abmelden möchtest?"
