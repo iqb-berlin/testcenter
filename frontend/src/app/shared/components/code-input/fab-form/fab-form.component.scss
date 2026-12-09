@@ -85,13 +85,14 @@ button.mat-mdc-fab {
 }
 
 .alt-design {
+  img {
+    display: block;
+    width: 68px;
+    height: 68px;
+  }
+
   &.selected-values {
     justify-content: center;
-
-    img {
-      width: 68px;
-      height: 68px;
-    }
 
     fieldset {
       border: none;
@@ -115,11 +116,6 @@ button.mat-mdc-fab {
       box-shadow: 10px 5px 5px gray;
       width: 90px;
       height: 90px;
-
-      img {
-        width: 68px;
-        height: 68px;
-      }
     }
   }
 }
