@@ -77,6 +77,11 @@ components:
           type: string
           description: name of login session
           example: super
+        loginMode:
+          type: string
+          nullable: true
+          description: The configured login mode for login and person sessions. Admin sessions return null.
+          example: run-hot-return
         groupLabel:
           type: string
           description: group name of login session

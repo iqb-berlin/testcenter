@@ -1,3 +1,9 @@
+# next
+
+## Betrieb & Schnittstellen
+
+- Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
+
 # 19.2.0
 
 ## Testleitungskonsole (Gruppen-Monitor)
