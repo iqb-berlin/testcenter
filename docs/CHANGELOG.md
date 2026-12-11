@@ -4,6 +4,8 @@
 
 - Die Sprechblase für falsche Codes hat einen durchgehend weißen Hintergrund und einen 3 px breiten Rand. (#1547)
 - Die StarS-Codeeingabe zentriert die Symbole in den Tasten und in den Feldern für den eingegebenen Code. (#1494)
+- Antworten und Logs einer Unit werden auch dann gespeichert, wenn sie den Server vor dem ersten Status der Unit erreichen. Bisher lehnte der Server sie in diesem Fall ab. Kam der Status erst nach den Wiederholungsversuchen des Browsers an, gingen sie verloren. (#1674)
+- In Modi, die keine Antworten speichern (`run-review`, `run-demo`, `run-simulation`), sendet der Browser keine Logs des Players an den Server. Bisher scheiterten diese Anfragen mit einem Serverfehler oder wurden gespeichert, sobald es zu der Unit einen Kommentar gab. (#1675)
 
 ## Neue Features
 - In der Übersicht filtert das Suchfeld „Einträge suchen“ die Einträge aller Abschnitte während der Eingabe. Wenn Sie das Suchfeld leeren, zeigt die Übersicht wieder alle Einträge an.
@@ -12,6 +14,7 @@
 ## Betrieb & Schnittstellen
 
 - Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
+- API: `PUT /test/{test_id}/unit/{unit_name}/response` und `PUT /test/{test_id}/unit/{unit_name}/log` legen die Unit an, wenn zu ihr in diesem Test noch nichts gespeichert ist, und übernehmen dabei `originalUnitId` aus der Anfrage. Bisher antwortete `…/response` dann mit `404` und `…/log` mit `500`. (#1674)
 
 # 19.2.0
 

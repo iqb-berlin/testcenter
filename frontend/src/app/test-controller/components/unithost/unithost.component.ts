@@ -284,7 +284,7 @@ export class UnithostComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (msg.log) {
+    if (msg.log && this.tcs.testMode.saveResponses) {
       this.bs.addUnitLog(this.tcs.testId, unit.alias, unit.id, msg.log);
     }
   }

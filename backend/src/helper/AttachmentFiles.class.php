@@ -8,6 +8,16 @@ class AttachmentFiles {
 
   /** @param string[] $localFilePaths */
   public static function importFiles(int $workspaceId, array $localFilePaths, Attachment $attachment, string $type): void {
+    // An attachment names its unit by the id of the unit file, but a test stores a unit under the name it has in the
+    // booklet, which can be an alias. An upload can not tell which one applies, so it never creates the unit.
+    if (!self::testDAO()->unitExists($attachment->_testId, $attachment->_unitName)) {
+      throw new HttpError(
+        'Attachment could not be saved because the unit does not exist (yet).',
+        404,
+        'Unit not found'
+      );
+    }
+
     $attachmentDirectory = Workspace::getStorageDirectoryOf($workspaceId)->createSubdirectory('UnitAttachments');
 
     $dataParts = [];
@@ -22,6 +32,7 @@ class AttachmentFiles {
 
     self::testDAO()->updateDataParts(
       $attachment->_testId,
+      $attachment->_unitName,
       $attachment->_unitName,
       $dataParts,
       'iqb-standard@1.0',
@@ -42,6 +53,7 @@ class AttachmentFiles {
     if (count($attachmentFileIds)) {
       self::testDAO()->updateDataParts(
         $attachment->_testId,
+        $attachment->_unitName,
         $attachment->_unitName,
         $dataParts,
         'iqb-standard@1.0',
