@@ -800,7 +800,8 @@ paths:
       summary: add response to a unit
       description: when running a test this endpoint is used to store given responses. Format and content of responses
         are business of the corresponding player, the endpoints take everything as raw, may it be JSON or XML or
-        whatever.
+        whatever. If nothing was stored for the unit in this test yet, the unit is created with the given
+        `originalUnitId`.
       tags:
         - run test
       parameters:
@@ -1007,6 +1008,9 @@ paths:
         A log entry consists of a (JSON-encoded) content which is optional.
         Some currently used logentry key words for units are- UNITENTER, UNITTRYLEAVE, PRESENTATIONCOMPLETE,
         RESPONSESCOMPLETE, PAGENAVIGATIONSTART, PAGENAVIGATIONCOMPLETE.
+        If nothing was stored for the unit in this test yet, the unit is created. It gets its original unit id from
+        the field `originalUnitId`, if the body is an object with the fields `logEntries` and `originalUnitId`. A
+        body that is only the array of log-entries is deprecated and leaves the original unit id empty.
       tags:
         - run test
       parameters:
