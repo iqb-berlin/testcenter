@@ -25,8 +25,14 @@ describe('check parameter: restore_current_page_on_return', { testIsolation: tru
       .click();
     cy.get('[data-cy="page-navigation-forward"]')
       .should('be.disabled');
-    cy.wait(1000); // wait for debounce
-    reload();
+    cy.get('[data-cy="unit-navigation-forward"]')
+      .click();
+    cy.get('[data-cy="unit-title"]')
+      .contains('Aufgabe2');
+    cy.get('[data-cy="unit-navigation-backward"]')
+      .click();
+    cy.get('[data-cy="unit-title"]')
+      .contains('Aufgabe1');
     cy.get('[data-cy="page-navigation-forward"]')
       .should('be.enabled');
   });
@@ -37,8 +43,14 @@ describe('check parameter: restore_current_page_on_return', { testIsolation: tru
       .click();
     cy.get('[data-cy="page-navigation-forward"]')
       .should('be.disabled');
-    cy.wait(1000); // wait for debounce
-    reload();
+    cy.get('[data-cy="unit-navigation-forward"]')
+      .click();
+    cy.get('[data-cy="unit-title"]')
+      .contains('Aufgabe2');
+    cy.get('[data-cy="unit-navigation-backward"]')
+      .click();
+    cy.get('[data-cy="unit-title"]')
+      .contains('Aufgabe1');
     cy.get('[data-cy="page-navigation-forward"]')
       .should('be.disabled');
   });
