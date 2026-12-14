@@ -1,5 +1,4 @@
 import {
-  cleanUp,
   forwardTo,
   getFromIframe, twoStepLogin,
   modifyPlayer,
@@ -7,6 +6,40 @@ import {
   resetBackendTestData,
   visitLoginPage, clickCardButton
 } from '../utils';
+
+type ResponseContent = { id: string; value: unknown; status?: string };
+
+type RawResponseRow = {
+  unitname: string;
+  laststate: string;
+  responses: { content: string }[];
+};
+
+type ResponseRow = {
+  unitname: string;
+  laststate: unknown;
+  responses: { content: ResponseContent[] }[];
+};
+
+const getResponses = (wsId = 1,
+                      groups: string[] = ['sample_group']): Cypress.Chainable<ResponseRow[]> => cy
+  .request<RawResponseRow[]>({
+    url: `${Cypress.config().baseUrl}/api/workspace/${wsId}/report/response?dataIds=${groups.join('&')}`,
+    method: 'GET',
+    headers: { authToken: 'static:admin:super', testMode: 'integration' }
+  })
+  .then(response => {
+    expect(response.status).to.equal(200);
+    if (!Array.isArray(response.body)) throw new Error('invalid response');
+    return response.body.map((row): ResponseRow => ({
+      ...row,
+      laststate: JSON.parse(row.laststate) as unknown,
+      responses: row.responses.map(chunk => ({
+        ...chunk,
+        content: JSON.parse(chunk.content) as ResponseContent[]
+      }))
+    }));
+  });
 
 describe('Test Controller', { testIsolation: true }, () => {
   before(() => {
@@ -41,11 +74,13 @@ describe('Test Controller', { testIsolation: true }, () => {
     getFromIframe('iframe.unitHost')
       .find('#var1')
       .type('unit 1 - input');
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(1000);
     forwardTo('Ⓐ Beginner Unit');
     getFromIframe('iframe.unitHost')
       .find('#var1')
       .type('unit 2 - input');
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(1000);
     getFromIframe('iframe.unitHost')
       .find('#end-unit')
@@ -59,8 +94,7 @@ describe('Test Controller', { testIsolation: true }, () => {
     // response outputs are ordered by groupname, loginname, code, unitname, originalUnitId (see AdminDAO)
     getResponses()
       .then(rows => {
-        if (!Array.isArray(rows)) throw new Error('wrong response');
-        rows.forEach(row => cy.log(`ROW ${JSON.stringify(row.responses)}`));
+        cy.log(`ROWS ${JSON.stringify(rows.map(row => row.responses))}`);
         expect(rows.length).to.equal(3);
         expect(rows[1].unitname).to.equal('beginner-unit');
         expect(rows[1].responses[0].content[0].id).to.equal('var1');
@@ -71,21 +105,3 @@ describe('Test Controller', { testIsolation: true }, () => {
       });
   });
 });
-
-const getResponses =
-  (wsId: number = 1, groups: string[] = ['sample_group']) => cy.request({
-    url: `${Cypress.config().baseUrl}/api/workspace/${wsId}/report/response?dataIds=${groups.join('&')}`,
-    method: 'GET',
-    headers: { authToken: 'static:admin:super', testMode: 'integration' }
-  })
-    .then(responses => {
-      expect(responses.status).to.equal(200);
-      if (!Array.isArray(responses.body)) throw new Error('invalid response');
-      responses.body.forEach(row => {
-        row.laststate = JSON.parse(row.laststate);
-        row.responses.forEach(chunk => {
-          chunk.content = JSON.parse(chunk.content);
-        });
-      });
-      return responses.body;
-    });
