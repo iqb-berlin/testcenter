@@ -113,14 +113,7 @@ class TestDAO extends DAO {
     ?string $pageLabel = null,
     ?string $reviewer = null,
   ): void {
-    $this->_(
-      'insert into units (name, test_id, original_unit_id) values(:u, :t, :o) on conflict do nothing',
-      [
-        ':u' => $unitName,
-        ':t' => $testId,
-        ':o' => $originalUnitId
-      ]
-    );
+    $this->ensureUnit($testId, $unitName, $originalUnitId);
     $this->_(
       'insert into unit_reviews (
             unit_name,
@@ -512,20 +505,12 @@ class TestDAO extends DAO {
   public function updateDataParts(
     int $testId,
     string $unitName,
+    string $originalUnitId,
     array $dataParts,
     string $type,
     int $timestamp
   ): void {
-    if (empty($this->_(
-      'SELECT 1 FROM units WHERE test_id = :test_id AND name = :name;',
-      [':test_id' => $testId, ':name' => $unitName]
-    ))) {
-      throw new HttpError(
-        'Unit response could not be saved because the unit does not exist (yet). Please try again.',
-        404,
-        'Unit not found'
-      );
-    }
+    $this->ensureUnit($testId, $unitName, $originalUnitId);
     foreach ($dataParts as $partId => $content) {
       $this->_(
       'insert into unit_data(unit_name, test_id, part_id, content, ts, response_type)
@@ -570,6 +555,14 @@ class TestDAO extends DAO {
       }
     }
 
+    $logsByUnit = [];
+    foreach ($unitLogs as $log) {
+      $logsByUnit["{$log->testId}/{$log->unitName}"] = $log;
+    }
+    foreach ($logsByUnit as $log) {
+      $this->ensureUnit($log->testId, $log->unitName, $log->originalUnitId);
+    }
+
     $placeholders = [];
     $params = [];
 
@@ -585,6 +578,34 @@ class TestDAO extends DAO {
 
     $sql = 'insert into unit_logs (unit_name, test_id, logentry, timestamp) values ' . implode(', ', $placeholders);
     $this->_($sql, $params);
+  }
+
+  public function unitExists(int $testId, string $unitName): bool {
+    $unit = $this->_(
+      'select name from units where test_id = :testId and name = :unitName',
+      [
+        ':testId' => $testId,
+        ':unitName' => $unitName
+      ]
+    );
+
+    return $unit !== null;
+  }
+
+  /**
+   * State, responses, logs and reviews of a unit reach the backend independently and in any order,
+   * so each of them has to create the row of the unit if it is the first to arrive.
+   */
+  private function ensureUnit(int $testId, string $unitName, string $originalUnitId): void {
+    $this->_(
+      'insert into units (test_id, name, original_unit_id) values (:testId, :unitName, :originalUnitId)
+      on conflict (test_id, name) do nothing',
+      [
+        ':testId' => $testId,
+        ':unitName' => $unitName,
+        ':originalUnitId' => $originalUnitId
+      ]
+    );
   }
 
   /**

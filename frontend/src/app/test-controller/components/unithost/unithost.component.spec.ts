@@ -37,7 +37,8 @@ bookletConfig.setFromKeyValuePairs({
 const MockTestControllerService = {
   booklet: { config: bookletConfig },
   workspaceId: 1,
-  testMode: {},
+  testId: '1',
+  testMode: {} as { saveResponses?: boolean },
   currentUnitSequenceId: 1,
   currentUnit: getTestData().Units.u1,
   currentTimerId: getTestData().Units.u1.parent.timerId, // timer is already running
@@ -53,7 +54,8 @@ const MockTestControllerService = {
   addToTestStateBuffer: () => {},
   AddToUnitStateBuffer: () => {},
   updateNavigationState: () => {},
-  getPlayer: () => '<html></html>'
+  getPlayer: () => '<html></html>',
+  getUnit: () => getTestData().Units.u1
 };
 const MockMainDataService = {
   postMessage$: new Subject<MessageEvent>(),
@@ -72,10 +74,12 @@ const MockAssetService = {
 describe('UnithostComponent', () => {
   let component: UnithostComponent;
   let fixture: ComponentFixture<UnithostComponent>;
+  let backend: { backendUrl: string; addUnitLog: jasmine.Spy };
   let widgetDelivery: { findWidget: jasmine.Spy };
   let widgetRuntime: { open: jasmine.Spy; showUnavailable: jasmine.Spy };
 
   beforeEach(fakeAsync(() => {
+    backend = { backendUrl: '/api/', addUnitLog: jasmine.createSpy('addUnitLog') };
     widgetDelivery = {
       findWidget: jasmine.createSpy('findWidget').and.callFake((model: string) => (model === 'PERIODIC_TABLE' ?
         { title: 'IQB Widget Periodensystem Auswahl', html: of('<html></html>') } :
@@ -94,7 +98,7 @@ describe('UnithostComponent', () => {
       ],
       providers: [
         { provide: TestControllerService, useValue: MockTestControllerService },
-        { provide: BackendService, useValue: { backendUrl: '/api/' } },
+        { provide: BackendService, useValue: backend },
         { provide: AssetService, useValue: MockAssetService },
         { provide: MainDataService, useValue: MockMainDataService },
         { provide: ActivatedRoute, useValue: MockActivatedRoute },
@@ -168,6 +172,32 @@ describe('UnithostComponent', () => {
     expect(sendToPrevious).not.toHaveBeenCalled();
     expect(sendToCurrent).not.toHaveBeenCalled();
   }));
+
+  describe('player logs', () => {
+    const stateChange = {
+      type: 'vopStateChangedNotification',
+      sessionId: 'u1',
+      log: [{ key: 'LOG_KEY', timeStamp: 1, content: '' }]
+    };
+
+    afterEach(() => {
+      MockTestControllerService.testMode = {};
+    });
+
+    it('are saved in a mode that saves responses', () => {
+      MockTestControllerService.testMode = { saveResponses: true };
+      receive(currentPlayer(), stateChange);
+
+      expect(backend.addUnitLog).toHaveBeenCalledOnceWith('1', 'u1', 'u1', stateChange.log);
+    });
+
+    it('are not sent in a mode that saves nothing', () => {
+      MockTestControllerService.testMode = { saveResponses: false };
+      receive(currentPlayer(), stateChange);
+
+      expect(backend.addUnitLog).not.toHaveBeenCalled();
+    });
+  });
 
   describe('widget calls', () => {
     const call = {

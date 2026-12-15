@@ -101,7 +101,7 @@ class TestDAOTest extends TestCase {
   function test_addTestLogs_rejectsNonTestLogElements() {
     $testId = 1;
     $logKey = 'LOG_KEY_REJECTED';
-    $unitLog = new UnitLog($testId, 'UNIT_1', $logKey, 1623456789, '');
+    $unitLog = new UnitLog($testId, 'UNIT_1', 'UNIT_1', $logKey, 1623456789, '');
 
     try {
       $this->dbc->addTestLogs([new TestLog($testId, $logKey, 1623456789, ''), $unitLog]);
@@ -336,6 +336,7 @@ class TestDAOTest extends TestCase {
     $this->dbc->updateDataParts(
       1,
       'UNIT.SAMPLE',
+      'UNIT.SAMPLE',
       [
         'other' => '{"other": "overwritten"}',
         'added' => '{"stuff": "added"}'
@@ -358,6 +359,7 @@ class TestDAOTest extends TestCase {
     $this->dbc->updateDataParts(
       1,
       'UNIT.SAMPLE',
+      'UNIT.SAMPLE',
       [],
       'the-response-type',
       1597903002000
@@ -377,6 +379,7 @@ class TestDAOTest extends TestCase {
     $this->dbc->updateDataParts(
       1,
       'UNIT.SAMPLE',
+      'UNIT.SAMPLE',
       [
         'other' => '{"other": "new_overwrite"}'
       ],
@@ -395,6 +398,30 @@ class TestDAOTest extends TestCase {
     static::assertEquals($expectedOverwrite, $resultOverwrite);
   }
 
+  function test_updateDataParts_beforeFirstUnitState() {
+    $this->dbc->updateDataParts(
+      1,
+      'alias',
+      'UNIT.ORIGINAL',
+      ['all' => '{"a":"b"}'],
+      'the-response-type',
+      1597903001000
+    );
+    $this->dbc->updateUnitState(
+      1,
+      'alias',
+      [['key' => 'PLAYER', 'content' => 'RUNNING', 'timeStamp' => 1597903002000]],
+      'UNIT.ORIGINAL'
+    );
+
+    static::assertEquals(['all' => '{"a":"b"}'], $this->dbc->getDataParts(1, 'alias')['dataParts']);
+    static::assertEquals(['PLAYER' => 'RUNNING'], $this->dbc->getUnitState(1, 'alias'));
+    static::assertEquals(
+      ['original_unit_id' => 'UNIT.ORIGINAL'],
+      $this->dbc->_("select original_unit_id from units where test_id = 1 and name = 'alias'")
+    );
+  }
+
   function test_addUnitLogs() {
     $testId = 1;
     $unitName = 'UNIT_1';
@@ -403,7 +430,7 @@ class TestDAOTest extends TestCase {
     $logContent = 'This is a unit log entry test.';
 
     // Add the log with content
-    $this->dbc->addUnitLogs([new UnitLog($testId, $unitName, $logKey, $timestamp, $logContent)]);
+    $this->dbc->addUnitLogs([new UnitLog($testId, $unitName, $unitName, $logKey, $timestamp, $logContent)]);
 
     // Verify log addition
     $expectedLog = [
@@ -421,7 +448,7 @@ class TestDAOTest extends TestCase {
 
     // Add a log without content
     $emptyContent = '';
-    $this->dbc->addUnitLogs([new UnitLog($testId, $unitName, $logKey, $timestamp, $emptyContent)]);
+    $this->dbc->addUnitLogs([new UnitLog($testId, $unitName, $unitName, $logKey, $timestamp, $emptyContent)]);
 
     $expectedLogEmptyContent = [
       'logentry' => $logKey,
@@ -437,6 +464,31 @@ class TestDAOTest extends TestCase {
     static::assertEquals($expectedLogEmptyContent, $actualLogEmptyContent);
   }
 
+  function test_addUnitLogs_beforeFirstUnitState() {
+    $this->dbc->addUnitLogs([
+      new UnitLog(1, 'alias_a', 'UNIT.A', 'LOG_A1', 1623456789),
+      new UnitLog(1, 'alias_b', 'UNIT.B', 'LOG_B', 1623456789),
+      new UnitLog(1, 'alias_a', 'UNIT.A', 'LOG_A2', 1623456789)
+    ]);
+
+    static::assertEquals(
+      [
+        ['name' => 'alias_a', 'original_unit_id' => 'UNIT.A', 'logentry' => 'LOG_A1'],
+        ['name' => 'alias_a', 'original_unit_id' => 'UNIT.A', 'logentry' => 'LOG_A2'],
+        ['name' => 'alias_b', 'original_unit_id' => 'UNIT.B', 'logentry' => 'LOG_B']
+      ],
+      $this->dbc->_(
+        "select units.name, units.original_unit_id, unit_logs.logentry
+        from units
+          inner join unit_logs on unit_logs.test_id = units.test_id and unit_logs.unit_name = units.name
+        where units.test_id = 1 and units.name like 'alias_%'
+        order by units.name, unit_logs.logentry",
+        [],
+        true
+      )
+    );
+  }
+
   function test_addUnitLogs_rejectsNonUnitLogElements() {
     $testId = 1;
     $unitName = 'UNIT_1';
@@ -444,7 +496,7 @@ class TestDAOTest extends TestCase {
     $testLog = new TestLog($testId, $logKey, 1623456789, '');
 
     try {
-      $this->dbc->addUnitLogs([new UnitLog($testId, $unitName, $logKey, 1623456789, ''), $testLog]);
+      $this->dbc->addUnitLogs([new UnitLog($testId, $unitName, $unitName, $logKey, 1623456789, ''), $testLog]);
       static::fail('Expected InvalidArgumentException');
     } catch (InvalidArgumentException) {
     }

@@ -101,10 +101,11 @@ class InitDAO extends SessionDAO {
       'page-1',
 
     );
-    $testDAO->addUnitLogs([new UnitLog($test->id, 'UNIT.SAMPLE', "sample unit log", $clientTimestamp)]);
+    $testDAO->addUnitLogs([new UnitLog($test->id, 'UNIT.SAMPLE', 'UNIT.SAMPLE', "sample unit log", $clientTimestamp)]);
     $testDAO->addTestLogs([new TestLog($test->id, "sample log entry", $clientTimestamp)]);
     $testDAO->updateDataParts(
       $test->id,
+      'UNIT.SAMPLE',
       'UNIT.SAMPLE',
       ["all" => "{\"name\":\"Sam Sample\",\"age\":34}"],
       "example-data-format",

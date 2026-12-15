@@ -334,6 +334,7 @@ class TestController extends Controller {
     self::testDAO()->updateDataParts(
       $testId,
       $unitName,
+      $unitResponse['originalUnitId'],
       (array) $unitResponse['dataParts'],
       $unitResponse['responseType'],
       $unitResponse['timeStamp']
@@ -433,6 +434,7 @@ class TestController extends Controller {
       static fn($entry) => new UnitLog(
         $testId,
         $unitName,
+        $originalUnitId,
         $entry['key'],
         $entry['timeStamp'],
         $entry['content']
@@ -469,18 +471,22 @@ class TestController extends Controller {
         ],
         'logEntries'
       );
+      $originalUnitId = RequestHelper::getFieldWithDefault($request, 'originalUnitId', '');
     } else {
+      // deprecated
       $logData = RequestHelper::getArrayOfFieldsets($request, [
         'key' => 'REQUIRED',
         'content' => '',
         'timeStamp' => 'REQUIRED'
       ]);
+      $originalUnitId = '';
     }
 
     $unitLogs = array_map(
       static fn($entry) => new UnitLog(
         $testId,
         $unitName,
+        $originalUnitId,
         $entry['key'],
         $entry['timeStamp'],
         json_encode($entry['content'])
