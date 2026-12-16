@@ -54,7 +54,7 @@ Mögliche State-Keys (aus `UnitState`, `frontend/.../test-controller.interfaces.
 
 - `PLAYER` — Zustand des Player-Prozesses (`LOADING`, `RUNNING`).
 - `CURRENT_PAGE_ID` — ID der aktuell angezeigten Seite innerhalb der Unit.
-- `CURRENT_PAGE_NR` — Nummer der aktuell angezeigten Seite.
+- `CURRENT_PAGE_NR` — Nummer der aktuell angezeigten Seite, beginnend bei 1.
 - `PAGE_COUNT` — Anzahl der Seiten der Unit.
 - `PRESENTATION_PROGRESS` — Verona-Fortschritt der Präsentation (`none`, `some`, `complete`).
 - `RESPONSE_PROGRESS` — Verona-Fortschritt der Antworten (`none`, `some`, `complete`).

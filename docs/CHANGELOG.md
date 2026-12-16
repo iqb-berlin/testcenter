@@ -5,10 +5,14 @@
 - Blockzeiten mit Sekundenanteil (etwa `<TimeMax minutes="2.5"/>`) laufen nach dem Neuladen der Seite mit der verbleibenden Zeit weiter, die Warnungen aus `unit_time_left_warnings` erscheinen, und die Anzeige zeigt keine Werte wie `0:60`. Die Zeit wird dabei auf ganze Sekunden gerundet. Bisher begann die Zeit nach dem Neuladen wieder von vorn, weil sie nur beim Start gespeichert wurde. (#1705)
 - Die Sprechblase für falsche Codes hat einen durchgehend weißen Hintergrund und einen 3 px breiten Rand. (#1547)
 - Die StarS-Codeeingabe zentriert die Symbole in den Tasten und in den Feldern für den eingegebenen Code. (#1494)
+- Mit `restore_current_page_on_return=ON` öffnet sich bei der Rückkehr zu einer Aufgabe die zuletzt angezeigte Seite. Bisher erhielt der Player die Position der Seite statt ihrer ID, sodass eine falsche Seite erschien oder in den Seitenmodi `concat-scroll` und `concat-scroll-snap` „Fehler beim Abspielen der Aufgabe“. (#1734)
+- Kommentare zu einer Seite im Review-Modus speichern die Nummer der Seite, auch für die erste Seite. Bisher fehlte die Nummer bei der ersten Seite, bei allen anderen war sie um eins zu niedrig.
+- In der Testleitungskonsole zeigt das Seitensymbol bei der aktuellen Aufgabe die Nummer der angezeigten Seite und die Anzahl der Seiten, etwa `2/3`. Der Tooltip des Symbols nennt die Seiten-ID aus der Aufgabe. Bisher zeigte das Symbol die Seiten-ID ohne Seitenanzahl und der Tooltip die Position der Seite ab 0.
 
 ## Betrieb & Schnittstellen
 
 - Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
+- Die Unit-Logs `CURRENT_PAGE_ID` und `CURRENT_PAGE_NR` enthalten die vom Player gemeldete Seiten-ID und die Seitennummer ab 1. Bisher waren die Werte vertauscht, und `CURRENT_PAGE_ID` enthielt die Position ab 0.
 
 # 19.2.0
 

@@ -16,7 +16,9 @@ import { FileServerService } from '@shared/services/file-server.service';
 import { CodeInputComponent } from '@shared/components/code-input/code-input.component';
 import { TestControllerService } from '../../services/test-controller.service';
 import { BackendService } from '../../services/backend.service';
-import { NavigationState, isEqualNavigation } from '../../interfaces/test-controller.interfaces';
+import {
+  NavigationState, StateReportEntry, UnitStateKey, isEqualNavigation
+} from '../../interfaces/test-controller.interfaces';
 import {
   isVeronaNavigationTarget, SharedParameter,
   VeronaNavigationDeniedReason,
@@ -244,19 +246,24 @@ export class UnithostComponent implements OnInit, OnDestroy {
     const playerState = msg.playerState;
 
     if (playerState) {
+      const timeStamp = Date.now();
+      const pageState: StateReportEntry<UnitStateKey>[] = [
+        { key: 'CURRENT_PAGE_ID', timeStamp, content: playerState.currentPage ?? '' }
+      ];
+
+      // PageService only tracks the pages of the current unit
       if (unit.sequenceId === this.tcs.currentUnit?.sequenceId) {
         this.pageService.updateValidPages(playerState.validPages || [], playerState.currentPage);
+        const pageNumber = this.pageService.currentPageIndex + 1;
+        pageState.push({ key: 'CURRENT_PAGE_NR', timeStamp, content: pageNumber > 0 ? String(pageNumber) : '' });
+        pageState.push({ key: 'PAGE_COUNT', timeStamp, content: String(this.pageService.pages.length) });
       }
 
       if (playerState.sharedParameters) {
         this.tcs.addSharedParameters(playerState.sharedParameters);
       }
 
-      this.tcs.AddToUnitStateBuffer(unit.sequenceId, [
-        { key: 'CURRENT_PAGE_NR', timeStamp: Date.now(), content: String(playerState.currentPage) },
-        { key: 'CURRENT_PAGE_ID', timeStamp: Date.now(), content: String(this.pageService.currentPageIndex) },
-        { key: 'PAGE_COUNT', timeStamp: Date.now(), content: this.pageService.pages.length.toString() }
-      ]);
+      this.tcs.AddToUnitStateBuffer(unit.sequenceId, pageState);
     }
 
     if (msg.unitState) {

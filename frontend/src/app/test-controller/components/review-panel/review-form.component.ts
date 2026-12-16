@@ -15,6 +15,7 @@ import { MainDataService } from '../../../shared/services/maindata/maindata.serv
 import { AppError } from '../../../app.interfaces';
 import { TestControllerService } from '../../services/test-controller.service';
 import { BackendService } from '../../services/backend.service';
+import { PageService } from '../../services/page.service';
 import { UserAgentService } from '../../../shared/shared.module';
 import { isUnitReview, Review } from '../../interfaces/test-controller.interfaces';
 
@@ -58,7 +59,8 @@ export class ReviewFormComponent {
   };
 
   constructor(private tcs: TestControllerService, private mainDataService: MainDataService,
-              private backendService: BackendService, private snackBar: MatSnackBar) {
+              private backendService: BackendService, private pageService: PageService,
+              private snackBar: MatSnackBar) {
     const authData = this.mainDataService.getAuthData();
     if (!authData) {
       throw new AppError({ description: '', label: 'Nicht Angemeldet!' }); // TODO necessary?!
@@ -113,13 +115,12 @@ export class ReviewFormComponent {
 
   saveReview(): void {
     const result = this.reviewForm.value;
-    // PAGE_NR seems to be broken and is always null
-    const currentPageIndex = this.tcs.currentUnit?.state.CURRENT_PAGE_ID;
+    const currentPageNumber = this.pageService.currentPageIndex + 1;
     if (!this.editedReview) {
       this.backendService.saveReview(
         this.tcs.testId,
         (result.target === 'unit' || result.target === 'task') ? (this.unitAlias as string) : null,
-        (result.target === 'task') ? Number(currentPageIndex) || null : null,
+        (result.target === 'task' && currentPageNumber > 0) ? currentPageNumber : null,
         (result.target === 'task') ? result.targetLabel : null,
         result.priority,
         this.getSelectedCategories(),

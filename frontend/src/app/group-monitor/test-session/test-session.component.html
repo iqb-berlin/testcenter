@@ -274,7 +274,7 @@
       matTooltip="Fertig beantwortet"></mat-icon>
     <mat-icon  svgIcon="description" class="unit-badge"
       *ngIf="hasState(testSession.data.unitState, 'CURRENT_PAGE_NR')"
-      matBadge="{{this.stateString(testSession.data.unitState, ['CURRENT_PAGE_NR', 'PAGES_COUNT'], '/')}}"
+      matBadge="{{this.stateString(testSession.data.unitState, ['CURRENT_PAGE_NR', 'PAGE_COUNT'], '/')}}"
       matTooltip="{{this.stateString(testSession.data.unitState, ['CURRENT_PAGE_ID'])}}"></mat-icon>
   </div>
 </td>
