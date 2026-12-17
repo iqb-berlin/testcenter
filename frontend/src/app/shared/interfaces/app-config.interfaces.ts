@@ -24,7 +24,6 @@ export interface SysConfig {
   version: string;
   customTexts: KeyValuePairs;
   appConfig: AppSettings;
-  baseUrl: string;
   veronaPlayerApiVersionMin: number;
   veronaPlayerApiVersionMax: number;
   iqbStandardResponseTypeMin: number;

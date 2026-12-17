@@ -76,9 +76,6 @@ paths:
                         - repo
                         - min
                         - max
-                  baseUrl:
-                    type: string
-                    description: base url of the API
                   supportedBrowsers:
                     type: array
                     description: list of supported browsers
@@ -95,7 +92,6 @@ paths:
                   - veronaPlayerApiVersionMin
                   - veronaPlayerApiVersionMax
                   - xmlSchemaVersions
-                  - baseUrl
                   - supportedBrowsers
                   - passwordMinLength
                   - passwordPattern
@@ -112,7 +108,6 @@ paths:
                   Testtakers: { repo: testcenter-testtaker-xml, min: 17, max: 18 }
                   Unit: { repo: unit-xml, min: 17, max: 17 }
                   SysCheck: { repo: testcenter-syscheck-xml, min: 18, max: 18 }
-                baseUrl: http://testcenter.de
                 supportedBrowsers: ["chrome 131", "firefox 133"]
                 passwordMinLength: 7
                 passwordPattern: "^\\d+$"

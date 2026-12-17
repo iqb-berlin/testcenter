@@ -11,6 +11,7 @@
 
 ## Betrieb & Schnittstellen
 
+- API: `GET /system/config` liefert `baseUrl` nicht mehr. Der Wert wurde aus den Headern der Anfrage gebildet, enthielt den Pfad `/api` nicht und wurde vom Frontend nicht verwendet.
 - Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
 - Die Unit-Logs `CURRENT_PAGE_ID` und `CURRENT_PAGE_NR` enthalten die vom Player gemeldete Seiten-ID und die Seitennummer ab 1. Bisher waren die Werte vertauscht, und `CURRENT_PAGE_ID` enthielt die Position ab 0.
 
