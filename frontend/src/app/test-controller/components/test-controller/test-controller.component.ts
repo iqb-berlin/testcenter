@@ -309,6 +309,14 @@ export class TestControllerComponent implements OnInit, OnDestroy {
     return Promise.resolve(true);
   }
 
+  // The lock may have left no unit to go to, e.g. when the time limit covers the whole booklet. Then the test ends.
+  private getNavTargetAfterTimeIsOver(): UnitNavigationTarget {
+    const { targets } = this.tcs.getNavigationState(this.tcs.currentUnitSequenceId);
+    if (targets.next !== null) return UnitNavigationTarget.NEXT;
+    if (targets.previous !== null) return UnitNavigationTarget.PREVIOUS;
+    return UnitNavigationTarget.END;
+  }
+
   private async handleTimer(timer: TimerData): Promise<boolean> {
     const minute = timer.timeLeftSeconds / 60;
     switch (timer.type) {
@@ -335,13 +343,9 @@ export class TestControllerComponent implements OnInit, OnDestroy {
         this.tcs.saveTimeLeft();
         this.timerValue = null;
         if (this.tcs.testMode.forceTimeRestrictions) {
-          if (this.tcs.currentUnit) {
-            this.tcs.updateSingleLock(this.tcs.currentUnit.parent, 'time', true);
-          }
-          return this.tcs.setUnitNavigationRequest(
-            UnitNavigationTarget.NEXT ?? UnitNavigationTarget.END,
-            true
-          );
+          // the lock belongs to the testlet which defines the time limit, the current unit may sit in a nested one
+          this.tcs.updateSingleLock(this.tcs.testlets[timer.id], 'time', true);
+          return this.tcs.setUnitNavigationRequest(this.getNavTargetAfterTimeIsOver(), true);
         }
         return true;
       case MaxTimerEvent.CANCELLED:
@@ -355,8 +359,8 @@ export class TestControllerComponent implements OnInit, OnDestroy {
         // attention: TODO store timer as well in localStorage to prevent F5-cheating
         this.tcs.saveTimeLeft();
         this.timerValue = null;
-        if (this.tcs.testMode.forceTimeRestrictions && this.tcs.currentUnit) {
-          this.tcs.updateSingleLock(this.tcs.currentUnit.parent, 'time', true);
+        if (this.tcs.testMode.forceTimeRestrictions) {
+          this.tcs.updateSingleLock(this.tcs.testlets[timer.id], 'time', true);
         }
         return true;
       case MaxTimerEvent.INTERRUPTED:

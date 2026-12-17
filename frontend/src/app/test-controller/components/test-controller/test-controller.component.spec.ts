@@ -18,7 +18,8 @@ import { BackendService } from '../../services/backend.service';
 import { CommandService } from '../../services/command.service';
 import { TestControllerComponent } from './test-controller.component';
 import {
-  Command, TestControllerState, TestData, WindowFocusState
+  Command, MaxTimerEvent, NavigationState, TestControllerState, TestData, Testlet, UnitNavigationTarget,
+  WindowFocusState
 } from '../../interfaces/test-controller.interfaces';
 import { TestControllerService } from '../../services/test-controller.service';
 import { AppError } from '../../../app.interfaces';
@@ -142,5 +143,67 @@ describe('TestControllerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('handleTimer', () => {
+    // u1 sits in a testlet without time limit, nested in the testlet which defines the limit
+    const timedTestlet = { id: 'timed' } as Testlet;
+    const nestedTestlet = { id: 'nested' } as Testlet;
+    let tcs: jasmine.SpyObj<TestControllerService>;
+    let targets: NavigationState['targets'];
+
+    beforeEach(() => {
+      tcs = jasmine.createSpyObj<TestControllerService>('TestControllerService', [
+        'updateSingleLock', 'saveTimeLeft', 'shouldShowConfirmationUI', 'setUnitNavigationRequest', 'getNavigationState'
+      ]);
+      tcs.getNavigationState.and.callFake(() => ({ directions: { forward: 'no', backward: 'no' }, targets }));
+      targets = {
+        next: 3, previous: 1, first: 1, last: 3, end: null
+      };
+      tcs.testMode = new TestMode('run-hot-restart');
+      tcs.testlets = { timed: timedTestlet, nested: nestedTestlet };
+      tcs.timeLeftSeconds = { timed: 1 };
+      Object.defineProperty(tcs, 'currentUnit', { value: { parent: nestedTestlet } });
+      tcs.shouldShowConfirmationUI.and.returnValue(false);
+      tcs.setUnitNavigationRequest.and.resolveTo(true);
+      component.tcs = tcs;
+    });
+
+    [MaxTimerEvent.ENDED, MaxTimerEvent.CANCELLED].forEach(event => {
+      it(`locks the testlet which defines the time limit when the timer is ${event}`, async () => {
+        // eslint-disable-next-line @typescript-eslint/dot-notation -- handleTimer is private
+        await component['handleTimer'](new TimerData(0, 'timed', event));
+
+        expect(tcs.updateSingleLock).toHaveBeenCalledOnceWith(timedTestlet, 'time', true);
+        expect(tcs.timeLeftSeconds).toEqual({ timed: 0 });
+      });
+    });
+
+    const timeIsOverCases: { situation: string; next: number | null; previous: number | null; expected: string }[] = [
+      {
+        situation: 'a later unit is accessible', next: 3, previous: 1, expected: UnitNavigationTarget.NEXT
+      },
+      {
+        situation: 'only an earlier unit is accessible',
+        next: null,
+        previous: 1,
+        expected: UnitNavigationTarget.PREVIOUS
+      },
+      {
+        situation: 'no unit is accessible', next: null, previous: null, expected: UnitNavigationTarget.END
+      }
+    ];
+    timeIsOverCases.forEach(({
+      situation, next, previous, expected
+    }) => {
+      it(`goes to ${expected} after the time is over when ${situation}`, async () => {
+        targets = { ...targets, next, previous };
+
+        // eslint-disable-next-line @typescript-eslint/dot-notation -- handleTimer is private
+        await component['handleTimer'](new TimerData(0, 'timed', MaxTimerEvent.ENDED));
+
+        expect(tcs.setUnitNavigationRequest).toHaveBeenCalledOnceWith(expected, true);
+      });
+    });
   });
 });

@@ -2,6 +2,8 @@
 
 ## Fehlerbehebungen
 
+- Läuft eine Blockzeit ab, während eine Aufgabe in einem verschachtelten Unterblock geöffnet ist, wird der gesamte zeitbegrenzte Block gesperrt. Bisher waren danach nur die Aufgaben des Unterblocks gesperrt, obwohl dieser kein eigenes Zeitlimit hat. Die übrigen Aufgaben des Blocks blieben erreichbar und die Zeit begann beim Betreten von vorn. Dasselbe gilt, wenn der Block vorzeitig verlassen wird. (#1723)
+- Läuft eine Blockzeit ab und ist danach keine Aufgabe mehr erreichbar, etwa weil das Zeitlimit für das gesamte Booklet gilt, wird der Test beendet. Mit `lock_test_on_termination=ON` wird er dabei gesperrt. Bisher blieb die Testperson auf der gesperrten Aufgabe und erhielt die Meldung „Navigation zu Aufgabe NaN nicht möglich“. (#1723)
 - Blockzeiten mit Sekundenanteil (etwa `<TimeMax minutes="2.5"/>`) laufen nach dem Neuladen der Seite mit der verbleibenden Zeit weiter, die Warnungen aus `unit_time_left_warnings` erscheinen, und die Anzeige zeigt keine Werte wie `0:60`. Die Zeit wird dabei auf ganze Sekunden gerundet. Bisher begann die Zeit nach dem Neuladen wieder von vorn, weil sie nur beim Start gespeichert wurde. (#1705)
 - Die Sprechblase für falsche Codes hat einen durchgehend weißen Hintergrund und einen 3 px breiten Rand. (#1547)
 - Die StarS-Codeeingabe zentriert die Symbole in den Tasten und in den Feldern für den eingegebenen Code. (#1494)
