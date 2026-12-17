@@ -46,12 +46,12 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.tls=true"
       - "traefik.http.routers.frontend.tls.certResolver=${TLS_CERTIFICATE_RESOLVER}"
-      - "traefik.http.routers.frontend.tls.domains[0].main=${HOSTNAME}"
-      - "traefik.http.routers.frontend.tls.domains[0].sans=www.${HOSTNAME}"
-      - "traefik.http.routers.frontend.rule=Host(`www.${HOSTNAME}`) || Host(`${HOSTNAME}`)"
+      - "traefik.http.routers.frontend.tls.domains[0].main=${DOMAIN}"
+      - "traefik.http.routers.frontend.tls.domains[0].sans=www.${DOMAIN}"
+      - "traefik.http.routers.frontend.rule=Host(`www.${DOMAIN}`) || Host(`${DOMAIN}`)"
       - "traefik.http.routers.frontend.middlewares=security-headers, stripwww-fe"
-      - "traefik.http.middlewares.stripwww-fe.redirectregex.regex=^http(s?)://www.${HOSTNAME}/(.*)"
-      - "traefik.http.middlewares.stripwww-fe.redirectregex.replacement=http$${1}://${HOSTNAME}/$${2}"
+      - "traefik.http.middlewares.stripwww-fe.redirectregex.regex=^http(s?)://www.${DOMAIN}/(.*)"
+      - "traefik.http.middlewares.stripwww-fe.redirectregex.replacement=http$${1}://${DOMAIN}/$${2}"
     image: ${DOCKERHUB_PROXY}iqbberlin/testcenter-frontend:${VERSION}
 
   file-server:

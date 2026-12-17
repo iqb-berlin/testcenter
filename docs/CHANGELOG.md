@@ -20,6 +20,7 @@
 - Die Unit-Logs `CURRENT_PAGE_ID` und `CURRENT_PAGE_NR` enthalten die vom Player gemeldete Seiten-ID und die Seitennummer ab 1. Bisher waren die Werte vertauscht, und `CURRENT_PAGE_ID` enthielt die Position ab 0.
 - Das Frontend-Image liefert die Web-App komprimiert aus: Es enthält beim Bauen erzeugte gzip-Kopien der Dateien, die nginx mit `gzip_static` ausliefert. Die Skripte sind dadurch zusammen etwa 0,9 MB statt 3,4 MB groß. Bisher kam die Web-App unkomprimiert an.
 - Das Frontend erlaubt 4096 statt 1024 Verbindungen je Worker, damit auch mehrere tausend Testpersonen gleichzeitig eine WebSocket-Verbindung erhalten.
+- Die Umgebungsvariable für die Domain, unter der das Testcenter erreichbar ist, heißt `DOMAIN` statt `HOSTNAME`. Das Update-Skript benennt sie in `.env.prod` um. Eigene Compose-Overrides und Skripte, die `HOSTNAME` verwenden, müssen angepasst werden, ebenso `.env.dev` in Entwicklungsumgebungen. Bisher überschrieb ein vom Betriebssystem exportiertes `HOSTNAME`, etwa auf RHEL-basierten Systemen oder in Containern, bei direkten Aufrufen von `docker compose` den Wert aus der Env-Datei. Das Helm-Chart setzt `HOSTNAME` im Backend nicht mehr, da der Wert dort nicht verwendet wurde. (#1628)
 
 # 19.2.0
 
