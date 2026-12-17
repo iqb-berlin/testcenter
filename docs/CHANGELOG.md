@@ -17,6 +17,7 @@
 - Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
 - Die Unit-Logs `CURRENT_PAGE_ID` und `CURRENT_PAGE_NR` enthalten die vom Player gemeldete Seiten-ID und die Seitennummer ab 1. Bisher waren die Werte vertauscht, und `CURRENT_PAGE_ID` enthielt die Position ab 0.
 - Das Frontend-Image liefert die Web-App komprimiert aus: Es enthält beim Bauen erzeugte gzip-Kopien der Dateien, die nginx mit `gzip_static` ausliefert. Die Skripte sind dadurch zusammen etwa 0,9 MB statt 3,4 MB groß. Bisher kam die Web-App unkomprimiert an.
+- Das Frontend erlaubt 4096 statt 1024 Verbindungen je Worker, damit auch mehrere tausend Testpersonen gleichzeitig eine WebSocket-Verbindung erhalten.
 
 # 19.2.0
 
