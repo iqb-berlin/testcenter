@@ -13,6 +13,8 @@
 
 ## Betrieb & Schnittstellen
 
+- Updates auf diese Version sind nur von 19.2.x aus möglich. Ältere Installationen müssen zuerst auf eine 19.2.x-Version aktualisiert werden. Andernfalls bricht `make testcenter-init` mit einem entsprechenden Hinweis ab und lässt die Datenbank unverändert.
+- Die Datenbank speichert ihren Schemastand als fortlaufende Patch-Nummer in `meta.schemaPatch`. Bisher stand dort die Versionsnummer in `meta.dbSchemaVersion`. `make testcenter-init` stellt bestehende Datenbanken automatisch um.
 - API: `GET /system/config` liefert `baseUrl` nicht mehr. Der Wert wurde aus den Headern der Anfrage gebildet, enthielt den Pfad `/api` nicht und wurde vom Frontend nicht verwendet.
 - Response bei der Übersicht enthält mit `loginMode` den Anmeldemodus. Bei Admin-Sitzungen ist der Wert `null`.
 - Die Unit-Logs `CURRENT_PAGE_ID` und `CURRENT_PAGE_NR` enthalten die vom Player gemeldete Seiten-ID und die Seitennummer ab 1. Bisher waren die Werte vertauscht, und `CURRENT_PAGE_ID` enthielt die Position ab 0.

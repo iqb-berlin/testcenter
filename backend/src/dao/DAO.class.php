@@ -83,16 +83,6 @@ class DAO {
     $this->pdoDBhandle->exec(file_get_contents($path));
   }
 
-  public function getDBSchemaVersion(): string {
-    try {
-      $result = $this->_("SELECT value FROM meta WHERE \"metaKey\" = 'dbSchemaVersion'");
-      return $result['value'] ?? '0.0.0-no-entry';
-
-    } catch (Exception) {
-      return '0.0.0-no-table';
-    }
-  }
-
   public function getMeta(array $categories): array {
     $categoriesString = implode(',', array_map([$this->pdoDBhandle, "quote"], $categories));
     $result = $this->_("SELECT * FROM meta where category in ($categoriesString)", [], true);

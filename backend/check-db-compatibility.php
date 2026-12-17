@@ -26,34 +26,29 @@ try {
   DB::connectWithRetries();
 
   $initDAO = new InitDAO();
-  $dbSchemaVersion = $initDAO->getDBSchemaVersion();
 
-  if ($dbSchemaVersion == '0.0.0-no-table') {
+  $dbStatus = $initDAO->getDbStatus();
+  if ($dbStatus['tables'] == 'empty') {
     CLI::error("The database holds no Testcenter schema.");
     CLI::p(FIX_HINT);
     exit(1);
   }
 
-  if ($dbSchemaVersion == '0.0.0-no-entry') {
-    CLI::error("The database schema carries no version. It is incomplete or was not created by this application.");
-    CLI::p(FIX_HINT);
-    exit(1);
-  }
-
-  if ($dbSchemaVersion !== DBSchema::REQUIRED_VERSION) {
-    CLI::error("Database schema is $dbSchemaVersion, this release requires " . DBSchema::REQUIRED_VERSION . ".");
-    CLI::p(FIX_HINT);
-    exit(1);
-  }
-
-  $dbStatus = $initDAO->getDbStatus();
   if ($dbStatus['tables'] != 'complete') {
     CLI::error("Database schema is incomplete: {$dbStatus['message']}");
     CLI::p(FIX_HINT);
     exit(1);
   }
 
-  CLI::success("Database schema $dbSchemaVersion matches this release.");
+  $schemaPatch = $initDAO->getSchemaPatch();
+  $requiredPatch = SchemaPatches::getRequiredNumber();
+  if ($schemaPatch !== $requiredPatch) {
+    CLI::error("Database is at schema patch $schemaPatch, this build requires $requiredPatch.");
+    CLI::p(FIX_HINT);
+    exit(1);
+  }
+
+  CLI::success("Database schema is up to date (patch $schemaPatch).");
   exit(0);
 } catch (Throwable $e) {
   CLI::error("Could not verify the database schema: {$e->getMessage()}");

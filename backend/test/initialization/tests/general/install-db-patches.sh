@@ -3,73 +3,117 @@
 source backend/test/initialization/functions/functions.sh
 
 (
-  echo_h1 "Skip patches older than the schema"
+  echo_h1 "A fresh installation runs no patch that full.sql contains"
 
-  # full.sql already contains them, so they must not run again
+  # 0001 would fail on a fresh database: it has no dbSchemaVersion to convert
 
-  create_patch 7.0.0 "totally not valid sql"
-
-  php backend/initialize.php \
-    --skip_db_integrity_check # to maintain test's compatibility with future versions
-  expect_init_script_ok
-
-  php backend/initialize.php \
-    --dont_create_sample_data \
-    --skip_db_integrity_check
-  expect_init_script_ok
-
-  echo_h1 "Fail when a patch newer than the schema is broken"
-
-  set_db_schema_version 10.0.0
-  create_patch 10.0.9999 "totally not valid SQL"
-  fake_version 11.0.0
-  php backend/initialize.php \
-    --dont_create_sample_data \
-    --skip_db_integrity_check
-  expect_init_script_failed
-  remove_error_lock
-
-
-  echo_h1 "Skip future patch versions"
-
-  fake_version 10.0.9999
-  create_patch 1000.0.0 "insert into meta (\"metaKey\", value) VALUES ('i should', 'never be applied');"
-  create_patch 10.0.9998 "insert into meta (\"metaKey\", value) VALUES ('but me,', 'i have to be there');"
-  create_patch 10.0.9999 "insert into meta (\"metaKey\", value) VALUES ('and me', 'too');"
-
-  php backend/initialize.php \
-    --dont_create_sample_data \
-    --skip_db_integrity_check
-
-  expect_init_script_ok
-
-  expect_table_to_have_rows meta 3 # namely "version", "but me," and "and me"
-
-
-  echo_h1 "The schema version names the newest applied patch, not the application version"
-
-  # Nothing is left to apply here: 7.0.0 and both 10.0.999x patches are in, and 1000.0.0 is still a
-  # future version at 11.0.0. So the stamp keeps the 10.0.9999 the previous step reached, although
-  # the application version has moved away from it. 11.0.0 stays below the real patches in
-  # patches.d, which would be applied otherwise.
-
-  fake_version 11.0.0
-
-  php backend/initialize.php \
-    --dont_create_sample_data \
-    --skip_db_integrity_check
-
+  php backend/initialize.php
   expect_init_script_ok
 
   expect_sql_to_return \
-    "select value from meta where \"metaKey\" = 'dbSchemaVersion'" \
-    '[["10.0.9999"]]'
+    "SELECT value FROM meta WHERE \"metaKey\" = 'schemaPatch'" \
+    '[["1"]]'
+
+
+  echo_h1 "Refuse a database older than 19.2.0 and leave it untouched"
+
+  set_legacy_db_schema_version 19.1.0
+  output=$(php backend/initialize.php \
+    --dont_create_sample_data)
+  expect_init_script_failed
+  remove_error_lock
+  echo "$output"
+
+  if ! echo "$output" | grep -qF "0001-switch-to-schema-patch-counter.sql: This database is on schema 19.1.0."; then
+    echo_fail "The init did not show the patch's own message"
+    exit 1
+  fi
+
+  expect_sql_to_return \
+    "SELECT \"metaKey\", value FROM meta WHERE \"metaKey\" IN ('schemaPatch', 'dbSchemaVersion')" \
+    '[["dbSchemaVersion","19.1.0"]]'
+
+
+  echo_h1 "Switch a database at 19.2.0 to the schema patch counter"
+
+  set_legacy_db_schema_version 19.2.0
+  php backend/initialize.php \
+    --dont_create_sample_data
+  expect_init_script_ok
+
+  expect_sql_to_return \
+    "SELECT \"metaKey\", value FROM meta WHERE \"metaKey\" IN ('schemaPatch', 'dbSchemaVersion')" \
+    '[["schemaPatch","1"]]'
+
+
+  echo_h1 "Apply patches newer than the database, in order"
+
+  create_patch 0002-first-test-patch "INSERT INTO meta (\"metaKey\", value) VALUES ('patch test', '0002');"
+  create_patch 0003-second-test-patch "UPDATE meta SET value = value || ',0003' WHERE \"metaKey\" = 'patch test';"
+
+  php backend/initialize.php \
+    --dont_create_sample_data
+  expect_init_script_ok
+
+  expect_sql_to_return \
+    "SELECT value FROM meta WHERE \"metaKey\" IN ('patch test', 'schemaPatch') ORDER BY \"metaKey\"" \
+    '[["0002,0003"],["3"]]'
+
+
+  echo_h1 "Skip patches the database already has"
+
+  php backend/initialize.php \
+    --dont_create_sample_data
+  expect_init_script_ok
+
+  expect_sql_to_return \
+    "SELECT value FROM meta WHERE \"metaKey\" = 'patch test'" \
+    '[["0002,0003"]]'
+
+
+  echo_h1 "Stop at a broken patch"
+
+  create_patch 0004-broken-test-patch "totally not valid SQL"
+  create_patch 0005-unreached-test-patch "UPDATE meta SET value = value || ',0005' WHERE \"metaKey\" = 'patch test';"
+
+  php backend/initialize.php \
+    --dont_create_sample_data
+  expect_init_script_failed
+  remove_error_lock
+
+  expect_sql_to_return \
+    "SELECT value FROM meta WHERE \"metaKey\" IN ('patch test', 'schemaPatch') ORDER BY \"metaKey\"" \
+    '[["0002,0003"],["3"]]'
+
+  remove_patch 0004-broken-test-patch
+  remove_patch 0005-unreached-test-patch
+
+
+  echo_h1 "Refuse a patch file without a number"
+
+  create_patch unnumbered-test-patch "SELECT 1;"
+  php backend/initialize.php \
+    --dont_create_sample_data
+  expect_init_script_failed
+  remove_error_lock
+  remove_patch unnumbered-test-patch
+
+
+  echo_h1 "Refuse two patches with the same number"
+
+  create_patch 0003-duplicate-test-patch "SELECT 1;"
+  php backend/initialize.php \
+    --dont_create_sample_data
+  expect_init_script_failed
+  remove_error_lock
 )
 # wrap all in subshell to catch error returns and clean up afterwards
 EXITCODE=$?
 remove_error_lock
-remove_patch 7.0.0
-remove_patch 1000.0.0
-remove_patch 10.0.9998
-remove_patch 10.0.9999
+remove_patch 0002-first-test-patch
+remove_patch 0003-second-test-patch
+remove_patch 0003-duplicate-test-patch
+remove_patch 0004-broken-test-patch
+remove_patch 0005-unreached-test-patch
+remove_patch unnumbered-test-patch
 exit "$EXITCODE"

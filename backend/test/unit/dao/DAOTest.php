@@ -23,20 +23,6 @@ class DAOTest extends TestCase {
     unset($this->dbc);
   }
 
-  function test_getDBSchemaVersion(): void {
-    $this->dbc->_("delete from meta where \"metaKey\" = 'dbSchemaVersion'");
-    $result = $this->dbc->getDBSchemaVersion();
-    static::assertEquals('0.0.0-no-entry', $result, 'No entry in meta table');
-
-    $this->dbc->_("insert into meta (\"metaKey\", value) values ('dbSchemaVersion', '10.0.0')");
-    $result = $this->dbc->getDBSchemaVersion();
-    static::assertEquals('10.0.0', $result, 'Version present');
-
-    $this->dbc->_("drop table meta");
-    $result = $this->dbc->getDBSchemaVersion();
-    static::assertEquals('0.0.0-no-table', $result, 'No meta table present');
-  }
-
   public function test_getMeta(): void {
     $result = $this->dbc->getMeta(['cat1']);
     $expectation = [

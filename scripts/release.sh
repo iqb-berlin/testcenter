@@ -10,10 +10,6 @@ cd "$(dirname "$0")/.."
 
 declare -r VERSION_PATTERN='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
 declare -r CHANGELOG=docs/CHANGELOG.md
-declare -r NEXT_SQL=scripts/database/next.sql
-declare -r PATCHES_DIR=scripts/database/patches.d
-declare -r FULL_SQL=scripts/database/full.sql
-declare -r DB_SCHEMA=backend/src/helper/DBSchema.class.php
 declare -r NEXT_MIGRATION=scripts/migration/next.sh
 declare -r CHART=scripts/helm/testcenter/Chart.yaml
 declare -r HELM_INSTALLER=scripts/helm/helm-install-tc.sh
@@ -38,7 +34,7 @@ print_error() {
   fi
 }
 
-# File names and schema stamps never carry the pre-release suffix: 19.2.0-rc1 -> 19.2.0.
+# File names never carry the pre-release suffix: 19.2.0-rc1 -> 19.2.0.
 set_version() {
   if ! [[ $1 =~ $VERSION_PATTERN ]]; then
     print_error "Not a version: '$1'. Expected e.g. 19.2.0 or 19.2.0-rc1."
@@ -68,18 +64,6 @@ read_changelog_heading() {
   grep -m1 '^# ' "$CHANGELOG" | sed 's/^# //'
 }
 
-read_full_sql_stamp() {
-  sed -n "s/^VALUES ('dbSchemaVersion', '\([^']*\)', NULL);\$/\1/p" "$FULL_SQL"
-}
-
-read_required_schema_version() {
-  sed -n "s/^  const REQUIRED_VERSION = '\([^']*\)';\$/\1/p" "$DB_SCHEMA"
-}
-
-read_newest_patch() {
-  find "$PATCHES_DIR" -name '*.sql' | sed 's|.*/||; s|\.sql$||' | sort -V | tail -1
-}
-
 read_chart_value() {
   sed -n "s/^$1: //p" "$CHART"
 }
@@ -101,10 +85,6 @@ prepare() {
   set_version "$1"
 
   # Refuses before editing anything, so that a refusal leaves no half-prepared release behind.
-  if [[ -e $NEXT_SQL && -e $PATCHES_DIR/$BASE.sql ]]; then
-    print_error "$NEXT_SQL and $PATCHES_DIR/$BASE.sql both exist. Merge next.sql into the patch by hand."
-    exit 1
-  fi
   if [[ -e $NEXT_MIGRATION && -e scripts/migration/$BASE.sh ]]; then
     print_error "$NEXT_MIGRATION and scripts/migration/$BASE.sh both exist. Merge them by hand."
     exit 1
@@ -118,13 +98,6 @@ prepare() {
     }
     { print }'
   printf "package.json, package-lock.json: %s\n" "$VERSION"
-
-  if [[ -e $NEXT_SQL ]]; then
-    mv "$NEXT_SQL" "$PATCHES_DIR/$BASE.sql"
-    edit_file "$FULL_SQL" sed "s/^VALUES ('dbSchemaVersion', '[^']*', NULL);\$/VALUES ('dbSchemaVersion', '$BASE', NULL);/"
-    edit_file "$DB_SCHEMA" sed "s/^  const REQUIRED_VERSION = '[^']*';\$/  const REQUIRED_VERSION = '$BASE';/"
-    printf "%s -> %s, schema version: %s\n" "$NEXT_SQL" "$PATCHES_DIR/$BASE.sql" "$BASE"
-  fi
 
   if [[ -e $NEXT_MIGRATION ]]; then
     mv "$NEXT_MIGRATION" "scripts/migration/$BASE.sh"
@@ -179,16 +152,7 @@ check() {
   value=$(read_changelog_heading)
   [[ $value == "$BASE" ]] || errors+=("$CHANGELOG starts with '# $value' instead of '# $BASE'")
 
-  [[ ! -e $NEXT_SQL ]] || errors+=("$NEXT_SQL still exists")
   [[ ! -e $NEXT_MIGRATION ]] || errors+=("$NEXT_MIGRATION still exists")
-
-  declare stamp required newest_patch
-  stamp=$(read_full_sql_stamp)
-  required=$(read_required_schema_version)
-  newest_patch=$(read_newest_patch)
-  [[ $stamp == "$required" ]] || errors+=("$FULL_SQL stamps schema $stamp, DBSchema::REQUIRED_VERSION is $required")
-  [[ -z $newest_patch || $newest_patch == "$required" ]] ||
-    errors+=("newest patch in $PATCHES_DIR is $newest_patch, DBSchema::REQUIRED_VERSION is $required")
 
   if is_release; then
     value=$(read_chart_value appVersion)

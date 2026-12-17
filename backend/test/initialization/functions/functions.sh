@@ -125,18 +125,20 @@ function create_sample_folder() {
 }
 
 
-# Pretend the database was left behind by an older release.
-# param 1: version
-function set_db_schema_version() {
-  echo "update meta set value = '$1' where \"metaKey\" = 'dbSchemaVersion'" | run sql
+# Pretend the database was left behind by a release before the schema patch counter.
+# param 1: release-named schema version
+function set_legacy_db_schema_version() {
+  echo "DELETE FROM meta WHERE \"metaKey\" IN ('schemaPatch', 'dbSchemaVersion')" | run sql
+  echo "INSERT INTO meta (\"metaKey\", value) VALUES ('dbSchemaVersion', '$1')" | run sql
 }
 
-# param 1: patch-version
+# param 1: patch file name without .sql, e.g. 0002-some-change
 # param 2: patch-content
 function create_patch() {
   echo "$2" > "scripts/database/patches.d/$1.sql"
 }
 
+# param 1: patch file name without .sql
 function remove_patch() {
   rm -f "scripts/database/patches.d/$1.sql"
 }

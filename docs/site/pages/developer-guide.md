@@ -60,8 +60,9 @@ change any file. Existing code may have findings, so check that your change adds
 
 ## Database changes
 
-Schema changes for the next release go into `scripts/database/next.sql` and into `scripts/database/full.sql`. Apply
-`next.sql` to the development database with `make apply-next-db-patch`. Details:
+Every schema change is a new patch `scripts/database/patches.d/NNNN-short-name.sql` with the next free number, and
+the same change goes into `scripts/database/full.sql`, including its `schemaPatch` stamp. `make init-backend` applies
+new patches to the development database. Details:
 [database.md](https://github.com/iqb-berlin/testcenter/blob/master/docs/agent/database.md).
 
 ## Debugging

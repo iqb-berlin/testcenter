@@ -82,11 +82,11 @@ try {
     $initDAO->runFile(ROOT_DIR . "/scripts/database/full.sql");
   }
 
-  $dbSchemaVersion = $initDAO->getDBSchemaVersion();
-  CLI::p("Database schema version is $dbSchemaVersion, system version is $systemVersion");
+  $requiredPatch = SchemaPatches::getRequiredNumber();
+  CLI::p("Database is at schema patch {$initDAO->getSchemaPatch()}, this build requires $requiredPatch.");
 
   CLI::p("Looking for new patches to install.");
-  $patchInstallReport = $initDAO->installPatches(ROOT_DIR . "/scripts/database/patches.d");
+  $patchInstallReport = $initDAO->installPatches();
   foreach ($patchInstallReport['patches'] as $patch) {
     if (isset($patchInstallReport['errors'][$patch])) {
       CLI::warning("* $patch: {$patchInstallReport['errors'][$patch]}");
@@ -104,11 +104,11 @@ try {
       throw new Exception("Database integrity check failed: {$newDbStatus['message']}");
     }
 
-    $resultingSchemaVersion = $initDAO->getDBSchemaVersion();
-    if ($resultingSchemaVersion !== DBSchema::REQUIRED_VERSION) {
+    $resultingPatch = $initDAO->getSchemaPatch();
+    if ($resultingPatch !== $requiredPatch) {
       throw new Exception(
-        "Database integrity check failed: schema is $resultingSchemaVersion, "
-        . "but this release requires " . DBSchema::REQUIRED_VERSION . "."
+        "Database integrity check failed: database is at schema patch $resultingPatch, "
+        . "but this build requires $requiredPatch."
       );
     }
   }

@@ -6,10 +6,7 @@ Releases are cut from `master`. The pipeline runs on GitLab, builds the images a
 `make release-prepare VERSION=X.Y.Z` sets the version number in all files that carry one. If they exist, it also
 (always without the suffix of a pre-release):
 
-- moves `scripts/database/next.sql` to `scripts/database/patches.d/X.Y.Z.sql`
 - renames `scripts/migration/next.sh` to `X.Y.Z.sh`
-- raises the version `scripts/database/full.sql` stamps into `meta.dbSchemaVersion` to `X.Y.Z`
-- raises `DBSchema::REQUIRED_VERSION` to `X.Y.Z`
 - Pre-release: only touches `package.json` and `package-lock.json`
 
 `make release-check` lists every file whose version number does not match the one in `package.json`.

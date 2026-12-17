@@ -2,8 +2,8 @@
 --
 -- This file is hand-maintained, not dumped from a running database.
 -- `backend/initialize.php` runs it once against an empty database and then applies every patch in
--- `scripts/database/patches.d` that the version stamped at the end of this file does not already
--- cover. `TestEnvironment::createTestDatabase()` runs it alone to build the test database.
+-- `scripts/database/patches.d` numbered higher than the patch stamped at the end of this file.
+-- `TestEnvironment::createTestDatabase()` runs it alone to build the test database.
 -- Adding a patch therefore means applying the same change here — see docs/agent/database.md.
 --
 -- Statement order is foreign-key dependency order.
@@ -380,7 +380,7 @@ CREATE INDEX index_fk_workspace_users_user ON workspace_users (user_id);
 -- =====================================================================
 -- "metaKey" needs its quotes everywhere: PostgreSQL folds unquoted identifiers to lowercase.
 -- `category` is nullable and part of the unique constraint, so the constraint does not prevent a
--- second ('dbSchemaVersion', NULL) row — InitDAO::setDBSchemaVersion() assumes there is only one.
+-- second ('schemaPatch', NULL) row — InitDAO::setSchemaPatch() deletes the row before inserting it.
 CREATE TABLE meta (
   "metaKey" varchar(100) NOT NULL,
   value     text,
@@ -563,13 +563,11 @@ CREATE TRIGGER unit_reviews_reviewtime_bu
 
 
 -- =====================================================================
--- Schema version
+-- Schema patch
 -- =====================================================================
--- Marks how far this file already carries the schema, so that initialize.php does not replay
--- patches it contains. Must name the newest patch in patches.d that is folded in here; with
--- patches.d empty it is the release this schema belongs to. Changes from the unreleased
--- `scripts/database/next.sql` are folded in as well, but raise this stamp only at release.
+-- The number of the newest patch in patches.d, all of which are folded in here, so that
+-- initialize.php does not replay them. See SchemaPatches.
 INSERT INTO meta ("metaKey", value, category)
-VALUES ('dbSchemaVersion', '19.2.0', NULL);
+VALUES ('schemaPatch', '1', NULL);
 
 COMMIT;

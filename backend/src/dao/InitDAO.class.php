@@ -395,37 +395,30 @@ class InitDAO extends SessionDAO {
     ];
   }
 
-  public function installPatches(string $patchesDir): array {
+  /**
+   * Runs every patch numbered higher than the database's schema patch, in order, and stops at the
+   * first one that fails. See SchemaPatches.
+   */
+  public function installPatches(): array {
     $report = [
       'patches' => [],
       'errors' => []
     ];
 
-    $patches = array_map(
-      static function ($file) {
-        return basename($file, '.sql');
-      },
-      Folder::glob($patchesDir, '*.sql')
-    );
-    usort($patches, [Version::class, 'compare']);
+    $appliedPatch = $this->getSchemaPatch();
 
-    foreach ($patches as $patch) {
-      // One argument compares against the application version: true when the patch belongs to a
-      // release newer than the one running. Applying it would put the schema ahead of the code.
-      $patchIsFutureVersion = Version::compare($patch) > 0;
-      $patchAlreadyApplied = Version::compare($patch, $this->getDBSchemaVersion()) <= 0;
-
-      if ($patchIsFutureVersion or $patchAlreadyApplied) {
+    foreach (SchemaPatches::findAll() as $number => $fileName) {
+      if ($number <= $appliedPatch) {
         continue;
       }
 
       try {
-        $report['patches'][] = $patch;
-        $this->runFile("$patchesDir/$patch.sql");
-        $this->setDBSchemaVersion($patch);
+        $report['patches'][] = $fileName;
+        $this->runFile(SchemaPatches::DIR . "/$fileName");
+        $this->setSchemaPatch($number);
 
       } catch (PDOException $exception) {
-        $report['errors'][$patch] = $exception->getMessage();
+        $report['errors'][$fileName] = self::getPatchErrorMessage($exception);
 
         return $report;
       }
@@ -434,24 +427,40 @@ class InitDAO extends SessionDAO {
     return $report;
   }
 
-  public function setDBSchemaVersion(string $newVersion): void {
-    $currentDBSchemaVersion = $this->getDBSchemaVersion();
+  /**
+   * A patch aborts on purpose with RAISE EXCEPTION (SQLSTATE P0001), e.g. to refuse an upgrade it
+   * cannot handle. That message is written for the operator, so it comes without the driver's
+   * wrapping and the PL/pgSQL context. Any other error keeps the full message for diagnosis.
+   */
+  private static function getPatchErrorMessage(PDOException $exception): string {
+    $matches = [];
+    $isRaisedByPatch = ($exception->errorInfo[0] ?? null) === 'P0001'
+      && preg_match('/^ERROR:\s+(.*)$/m', $exception->errorInfo[2] ?? '', $matches);
 
-    if ($currentDBSchemaVersion == '0.0.0-no-table') {
-      return;
+    return $isRaisedByPatch ? $matches[1] : $exception->getMessage();
+  }
+
+  /**
+   * The number of the last schema patch the database has received. A database without the entry
+   * predates the schema patch counter and counts as 0, so it receives every patch: the first one
+   * converts it. Requires the meta table, see getDbStatus().
+   */
+  public function getSchemaPatch(): int {
+    $value = $this->_("SELECT value FROM meta WHERE \"metaKey\" = 'schemaPatch'")['value'] ?? '0';
+
+    if (!ctype_digit($value)) {
+      throw new Exception("meta.schemaPatch holds `$value`, which is not a patch number.");
     }
 
-    if ($currentDBSchemaVersion == '0.0.0-no-entry') {
-      $this->_(
-        "insert into meta (\"metaKey\", value) values ('dbSchemaVersion', :new_version)",
-        [':new_version' => $newVersion]
-      );
-    } else {
-      $this->_(
-        "update meta set value = :new_version where \"metaKey\" = 'dbSchemaVersion'",
-        [':new_version' => $newVersion]
-      );
-    }
+    return (int) $value;
+  }
+
+  private function setSchemaPatch(int $number): void {
+    $this->_("DELETE FROM meta WHERE \"metaKey\" = 'schemaPatch'");
+    $this->_(
+      "INSERT INTO meta (\"metaKey\", value) VALUES ('schemaPatch', :number)",
+      [':number' => (string) $number]
+    );
   }
 
   public function getDBContentDump(bool $includeLegacyTables = false): array {
