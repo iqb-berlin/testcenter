@@ -33,6 +33,13 @@ RUN --mount=type=cache,sharing=locked,target=~/.angular/cache \
       --output-path=dist \
       --output-hashing all
 
+# compressed copies next to the files, served by nginx with gzip_static; the files only change with a new image, so
+# they are compressed once here at the strongest level instead of on every request
+RUN find dist/browser -type f \
+      \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.json' -o -name '*.svg' -o -name '*.ttf' \
+         -o -name '*.ico' -o -name '*.txt' -o -name '*.webmanifest' \) \
+      -exec gzip -9 -k {} +
+
 
 FROM base AS dev
 EXPOSE 8080
